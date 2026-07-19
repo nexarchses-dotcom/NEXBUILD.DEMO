@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1F44">
+<title>NEXBUILD — Construction Supply & Hardware Management | NEXARCH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A1F44; --navy2:#0B1F3A; --navy3:#122B57; --panel:#0F2750;
+  --cyan:#00B8D9; --cyan2:#00C2D1; --yellow:#FFD60A;
+  --ok:#2ED573; --warn:#FFA502; --bad:#FF4757;
+  --ink:#EAF2FF; --mut:#8FA6CC; --line:rgba(0,184,217,.18);
+  --r:14px; --disp:'Chakra Petch',sans-serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--body);background:var(--navy2);color:var(--ink);font-size:14px;
+  background-image:radial-gradient(1200px 500px at 80% -10%,rgba(0,184,217,.10),transparent),
+  radial-gradient(900px 400px at -10% 110%,rgba(255,214,10,.05),transparent)}
+h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:.02em}
+.mono{font-family:var(--mono)}
+button{font-family:var(--body);cursor:pointer;border:0}
+input,select,textarea{font-family:var(--body);width:100%;background:#0A1B3A;border:1px solid var(--line);
+  color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,184,217,.15)}
+label{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 4px;font-family:var(--disp)}
+a{color:var(--cyan)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#1C3A6E;border-radius:8px}
+
+/* ---------- hex logo ---------- */
+.hex{width:34px;height:38px;position:relative;display:inline-block;flex:none}
+.hex svg{width:100%;height:100%;display:block}
+
+/* ---------- app frame ---------- */
+#app{display:none;height:100dvh;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,#0C2450,#0A1F44);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.topbar .ttl{font-family:var(--disp);font-weight:700;font-size:16px}
+.topbar .ttl small{display:block;font-size:9px;color:var(--cyan);letter-spacing:.22em;font-weight:600}
+.spacer{flex:1}
+.chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.on{color:var(--ok);border-color:rgba(46,213,115,.4)}
+.chip.off{color:var(--warn);border-color:rgba(255,165,2,.4)}
+.iconbtn{background:#12305F;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:15px;line-height:1}
+.body{flex:1;display:flex;min-height:0}
+nav#side{width:216px;flex:none;background:#0A1D3E;border-right:1px solid var(--line);padding:12px 8px;overflow-y:auto}
+nav#side .grp{font-family:var(--disp);font-size:10px;color:var(--mut);letter-spacing:.2em;margin:14px 8px 4px}
+nav#side button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;color:var(--ink);
+  padding:9px 10px;border-radius:10px;font-size:13.5px;margin:1px 0}
+nav#side button.act{background:linear-gradient(90deg,rgba(0,184,217,.18),transparent);color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan)}
+nav#side button:hover{background:#10294F}
+main#view{flex:1;overflow-y:auto;padding:16px;padding-bottom:84px;min-width:0}
+@media(min-width:861px){main#view{padding-bottom:24px}}
+#bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(9,26,52,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#bottomnav .row{display:flex;justify-content:space-around}
+#bottomnav button{background:none;color:var(--mut);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:10px;font-family:var(--disp)}
+#bottomnav button .i{font-size:19px}
+#bottomnav button.act{color:var(--cyan)}
+@media(max-width:860px){nav#side{display:none}#bottomnav{display:block}}
+
+/* ---------- components ---------- */
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.card{background:linear-gradient(180deg,#0F2750,#0C2247);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h3{font-size:13px;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.kpi .v{font-family:var(--disp);font-size:26px;font-weight:700}
+.kpi .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.kpi .d{font-family:var(--mono);font-size:11px;margin-top:4px}
+.up{color:var(--ok)}.dn{color:var(--bad)}.wn{color:var(--warn)}.cy{color:var(--cyan)}.yl{color:var(--yellow)}
+.btn{background:linear-gradient(180deg,#00C6E8,#00A5C4);color:#04283A;font-weight:700;border-radius:11px;padding:10px 16px;font-size:14px;font-family:var(--disp);letter-spacing:.03em}
+.btn.sec{background:#12305F;color:var(--ink);border:1px solid var(--line)}
+.btn.yel{background:linear-gradient(180deg,#FFE14D,#F5C400);color:#3A2E00}
+.btn.dgr{background:linear-gradient(180deg,#FF6B77,#E43F4E);color:#fff}
+.btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:var(--disp);font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid rgba(0,184,217,.08);vertical-align:middle}
+tr:hover td{background:rgba(0,184,217,.04)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.tag.ok{color:var(--ok);border-color:rgba(46,213,115,.45)}
+.tag.wn{color:var(--warn);border-color:rgba(255,165,2,.45)}
+.tag.bad{color:var(--bad);border-color:rgba(255,71,87,.45)}
+.tag.cy{color:var(--cyan)}
+.tag.yl{color:var(--yellow);border-color:rgba(255,214,10,.45)}
+.bar{height:7px;background:#0A1B3A;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--yellow))}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hd h2{font-size:19px}
+.hd .sub{font-size:12px;color:var(--mut)}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.searchrow input,.searchrow select{width:auto;flex:1;min-width:140px}
+canvas.chart{width:100%;height:210px;display:block}
+.empty{color:var(--mut);text-align:center;padding:26px;font-size:13px}
+.statusstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.statusstrip .st{flex:none;display:flex;align-items:center;gap:7px;background:#0C2247;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-family:var(--mono);font-size:11px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.w{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.b{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.dot.c{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+
+/* ---------- modal / toast ---------- */
+#modal{position:fixed;inset:0;background:rgba(4,12,28,.72);z-index:90;display:none;align-items:flex-end;justify-content:center}
+@media(min-width:640px){#modal{align-items:center}}
+#modal.on{display:flex}
+#modal .box{background:#0E2549;border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:620px;
+  max-height:92dvh;overflow-y:auto;padding:18px}
+@media(min-width:640px){#modal .box{border-radius:18px}}
+#modal .box h3{color:var(--cyan);font-size:15px;margin-bottom:6px}
+#toasts{position:fixed;top:14px;right:14px;z-index:120;display:flex;flex-direction:column;gap:8px;max-width:88vw}
+.toast{background:#0E2549;border:1px solid var(--cyan);border-left:4px solid var(--cyan);border-radius:10px;padding:10px 14px;
+  font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s ease}
+.toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}.toast.wn{border-color:var(--warn)}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}}
+
+/* ---------- login ---------- */
+#login{height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .panel{width:100%;max-width:400px;background:linear-gradient(180deg,#0F2750,#0B2043);border:1px solid var(--line);
+  border-radius:20px;padding:28px;position:relative;overflow:hidden}
+#login .panel::before{content:"";position:absolute;top:-40px;right:-40px;width:160px;height:160px;
+  background:conic-gradient(from 90deg,transparent,rgba(0,184,217,.25),transparent);border-radius:50%;filter:blur(4px)}
+#login h1{font-size:24px}
+#login .tag-line{font-family:var(--disp);font-size:10px;letter-spacing:.32em;color:var(--yellow);margin:4px 0 20px}
+
+/* ---------- POS ---------- */
+.pos{display:grid;grid-template-columns:1fr 340px;gap:12px}
+@media(max-width:980px){.pos{grid-template-columns:1fr}}
+.pitem{background:#0C2247;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:left}
+.pitem:active{transform:scale(.98)}
+.pitem .nm{font-weight:600;font-size:12.5px;line-height:1.25}
+.pitem .pr{font-family:var(--mono);color:var(--yellow);font-size:13px;margin-top:4px}
+.pitem .sk{font-family:var(--mono);font-size:10px;color:var(--mut)}
+.cartline{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(0,184,217,.08);font-size:13px}
+.qtybox{display:flex;align-items:center;gap:5px}
+.qtybox button{width:26px;height:26px;border-radius:8px;background:#12305F;color:var(--cyan);font-weight:800}
+.totrow{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+.totrow.big{font-family:var(--disp);font-size:20px;color:var(--yellow);font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+
+/* ---------- scanner ---------- */
+#scanvid{width:100%;border-radius:12px;background:#000;max-height:44vh;object-fit:cover}
+.scanline{position:relative}
+.scanline::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-46px)}50%{transform:translateY(46px)}}
+
+/* ---------- receipt ---------- */
+#rcpt{background:#fff;color:#111;font-family:var(--mono);font-size:12px;padding:16px;border-radius:8px;max-width:340px;margin:0 auto}
+#rcpt .c{text-align:center}#rcpt hr{border:none;border-top:1px dashed #555;margin:6px 0}
+#rcpt table{font-size:11.5px}#rcpt td{border:none;padding:2px 0;color:#111}
+@media print{body *{visibility:hidden}#rcpt,#rcpt *{visibility:visible}#rcpt{position:fixed;inset:0;max-width:none;border-radius:0}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="hex"><svg viewBox="0 0 34 38"><polygon points="17,1 33,10 33,28 17,37 1,28 1,10" fill="none" stroke="#00B8D9" stroke-width="2"/><polygon points="17,8 27,13.5 27,24.5 17,30 7,24.5 7,13.5" fill="#FFD60A" opacity=".9"/></svg></span>
+      <div>
+        <h1>NEXBUILD</h1>
+        <div class="tag-line">PRECISION · SCALE · CONTROL</div>
+      </div>
+    </div>
+    <div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">Construction Supply &amp; Hardware Management — NEXARCH Systems Engineering</div>
+    <label>Username</label><input id="lg_u" autocomplete="username" placeholder="admin">
+    <label>Password</label><input id="lg_p" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="doLogin()">Sign in</button>
+    </div>
+    <div class="mono" style="font-size:10.5px;color:var(--mut);margin-top:14px">
+      Demo accounts — admin/admin123 · cashier/pos123 · warehouse/wh123<br>PBKDF2-SHA256 · 100k iterations · per-user salt
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header class="topbar">
+    <span class="hex" style="width:26px;height:29px"><svg viewBox="0 0 34 38"><polygon points="17,1 33,10 33,28 17,37 1,28 1,10" fill="none" stroke="#00B8D9" stroke-width="2.4"/><polygon points="17,8 27,13.5 27,24.5 17,30 7,24.5 7,13.5" fill="#FFD60A" opacity=".9"/></svg></span>
+    <div class="ttl">NEXBUILD<small>CONSTRUCTION SUPPLY OS</small></div>
+    <div class="spacer"></div>
+    <span id="netchip" class="chip on">● ONLINE</span>
+    <span id="modechip" class="chip">LITE</span>
+    <button class="iconbtn" title="CYRA AI" onclick="go('cyra')">◈</button>
+    <button class="iconbtn" title="Sign out" onclick="logout()">⏻</button>
+  </header>
+  <div class="body">
+    <nav id="side"></nav>
+    <main id="view"></main>
+  </div>
+  <div id="bottomnav"><div class="row" id="bn"></div></div>
+</div>
+
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="modalbox"></div></div>
+<div id="toasts"></div>
+
+<script>
+/* ============================================================
+   NEXBUILD v1.0 — NEXARCH Systems Engineering
+   Single-file PWA · Google Sheets/Apps Script cloud tier
+   LITE tier: localStorage · Zero build tools
+   ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const peso=n=>'₱'+(+n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>(+n||0).toLocaleString('en-PH');
+const uid=p=>p+'-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NX={db:null,user:null,route:'dash',cart:[],quote:null,scanTarget:'lookup',wedgeOn:false,serialPort:null};
+
+/* ---------------- data layer ---------------- */
+const DB_KEY='nexbuild_db_v1';
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(NX.db));}
+function load(){try{NX.db=JSON.parse(localStorage.getItem(DB_KEY));}catch(e){NX.db=null}
+  if(!NX.db){NX.db=seed();save();}}
+function seed(){
+  const cats=['Cement & Aggregates','Steel & Rebar','Lumber & Boards','Roofing','Plumbing','Electrical','Paint & Finishes','Tools','Fasteners','Safety Gear'];
+  const P=(sku,bar,name,cat,uom,cost,price,stock,reorder,bin)=>({id:uid('PRD'),sku,barcode:bar,rfid:'',name,cat,uom,cost,price,stock,reorder,bin,active:1});
+  const products=[
+    P('CEM-40','4800001001','Portland Cement Type 1P 40kg','Cement & Aggregates','bag',235,265,320,100,'A1'),
+    P('CEM-PZ','4800001002','Pozzolan Cement 40kg','Cement & Aggregates','bag',218,245,140,80,'A1'),
+    P('AGG-S1','4800001003','Washed Sand (S1)','Cement & Aggregates','cu.m',900,1250,38,15,'YARD'),
+    P('AGG-G1','4800001004','Gravel 3/4 (G1)','Cement & Aggregates','cu.m',1000,1400,24,12,'YARD'),
+    P('RSB-10','4800002001','Rebar 10mm x 6m Grade 40','Steel & Rebar','pc',148,185,540,200,'B2'),
+    P('RSB-12','4800002002','Rebar 12mm x 6m Grade 40','Steel & Rebar','pc',210,262,410,150,'B2'),
+    P('RSB-16','4800002003','Rebar 16mm x 6m Grade 60','Steel & Rebar','pc',392,470,120,60,'B2'),
+    P('GIW-16','4800002004','GI Tie Wire #16','Steel & Rebar','kg',62,78,180,50,'B3'),
+    P('PLY-12','4800003001','Marine Plywood 1/2in 4x8','Lumber & Boards','pc',680,795,96,40,'C1'),
+    P('PLY-14','4800003002','Ordinary Plywood 1/4in 4x8','Lumber & Boards','pc',380,455,132,50,'C1'),
+    P('LUM-2x3','4800003003','Coco Lumber 2x3x10','Lumber & Boards','pc',95,130,260,100,'C2'),
+    P('ROF-CG','4800004001','Corrugated GI Sheet Ga.26 8ft','Roofing','pc',310,375,88,40,'D1'),
+    P('ROF-RIB','4800004002','Rib-Type Roof Panel 0.4mm /m','Roofing','lm',260,320,150,60,'D1'),
+    P('PVC-4','4800005001','PVC Sanitary Pipe 4in x 3m','Plumbing','pc',345,420,64,30,'E1'),
+    P('PVC-12E','4800005002','PVC Elbow 1/2in','Plumbing','pc',9,15,420,150,'E2'),
+    P('HDP-HOSE','4800005003','HDPE Pipe 1/2in SDR11 /m','Plumbing','lm',18,28,600,200,'E3'),
+    P('ELE-THHN35','4800006001','THHN Wire 3.5mm2 /m','Electrical','lm',22,32,900,300,'F1'),
+    P('ELE-OUT','4800006002','Duplex Outlet w/ Plate','Electrical','pc',68,95,150,60,'F2'),
+    P('PNT-FTW','4800007001','Flat Latex White 4L','Paint & Finishes','can',520,635,72,30,'G1'),
+    P('PNT-QDE','4800007002','QDE Gloss White 4L','Paint & Finishes','can',610,745,54,25,'G1'),
+    P('TLS-HAM','4800008001','Claw Hammer 16oz Fiberglass','Tools','pc',210,295,36,15,'H1'),
+    P('TLS-TRW','4800008002','Mason Trowel 10in','Tools','pc',120,175,44,20,'H1'),
+    P('FST-CWN3','4800009001','Common Wire Nail 3in /kg','Fasteners','kg',58,75,240,80,'H2'),
+    P('FST-CON','4800009002','Concrete Nail 2.5in /kg','Fasteners','kg',82,105,160,60,'H2'),
+    P('SAF-HELM','4800010001','Safety Helmet Orange','Safety Gear','pc',145,210,60,25,'H3'),
+  ];
+  const sales=[]; const now=Date.now();
+  for(let d=35;d>=1;d--){
+    const dt=new Date(now-d*864e5); const ds=dt.toISOString().slice(0,10);
+    const n=3+Math.floor(Math.random()*6)+(dt.getDay()===6?3:0);
+    for(let i=0;i<n;i++){
+      const lines=[]; const ln=1+Math.floor(Math.random()*3);
+      for(let j=0;j<ln;j++){const p=products[Math.floor(Math.random()*products.length)];
+        const q=(p.uom==='bag'||p.uom==='pc')?1+Math.floor(Math.random()*8):1+Math.floor(Math.random()*20);
+        lines.push({pid:p.id,name:p.name,sku:p.sku,qty:q,price:p.price,cost:p.cost});}
+      const sub=lines.reduce((a,l)=>a+l.qty*l.price,0);
+      sales.push({id:uid('SAL'),ts:dt.getTime(),date:ds,cust:'',custName:'Walk-in',lines,sub,disc:0,discType:'',
+        vat:+(sub-sub/1.12).toFixed(2),total:sub,pay:['Cash','GCash','Cash','Card'][Math.floor(Math.random()*4)],cashier:'admin'});
+    }
+  }
+  return {
+    meta:{store:'NEXBUILD Construction Supply',addr:'Buru-un, Iligan City, Lanao del Norte',tin:'000-000-000-000',
+      phone:'+63 905 251 5051',mode:'LITE',apiUrl:'',apiKey:'',vat:12,overwatch:true,
+      smsKey:'',smsSender:'NEXBUILD',waPhone:'',msgrPage:'',viberUri:''},
+    users:[{u:'admin',name:'Ray Engracia',role:'Admin',pw:'admin123'},
+           {u:'cashier',name:'POS Cashier',role:'Cashier',pw:'pos123'},
+           {u:'warehouse',name:'Warehouse Lead',role:'Warehouse',pw:'wh123'}],
+    cats,products,sales,
+    customers:[
+      {id:uid('CUS'),name:'Walk-in Customer',type:'Walk-in',phone:'',email:'',credit:0,balance:0},
+      {id:uid('CUS'),name:'JMB Builders & Dev Corp',type:'Contractor',phone:'+639171234567',email:'po@jmbbuilders.ph',credit:250000,balance:48750},
+      {id:uid('CUS'),name:'Brgy. Buru-un Infra Office',type:'Government',phone:'+639221234567',email:'infra@buruun.gov.ph',credit:150000,balance:0},
+      {id:uid('CUS'),name:'Sta. Filomena Homeowners',type:'Contractor',phone:'+639981234567',email:'',credit:80000,balance:12300},
+    ],
+    suppliers:[
+      {id:uid('SUP'),name:'Republic Cement Iligan',contact:'+63631234567',email:'orders@republiccement.ph',terms:'30 days'},
+      {id:uid('SUP'),name:'SteelAsia Davao Depot',contact:'+63821234567',email:'sales@steelasia.ph',terms:'COD'},
+      {id:uid('SUP'),name:'Mindanao Lumber Traders',contact:'+63639876543',email:'mlt@gmail.com',terms:'15 days'},
+    ],
+    pos:[],quotes:[],deliveries:[],notifs:[],connectors:[
+      {id:uid('CON'),name:'Google Sheets Backend',kind:'Apps Script',url:'',status:'standby'},
+      {id:uid('CON'),name:'Semaphore SMS Gateway',kind:'SMS API',url:'https://api.semaphore.co/api/v4/messages',status:'standby'},
+    ],outbox:[],log:[]
+  };
+}
+function logAct(a,d){NX.db.log.unshift({ts:Date.now(),u:NX.user?NX.user.u:'-',a,d});NX.db.log=NX.db.log.slice(0,400);}
+
+/* ---------------- auth (PBKDF2-SHA256) ---------------- */
+async function pbkdf2(pw,salt){
+  const enc=new TextEncoder();
+  const km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},km,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function ensureUserHashes(){
+  let dirty=false;
+  for(const u of NX.db.users){ if(u.pw){u.salt=uid('S');u.hash=await pbkdf2(u.pw,u.salt);delete u.pw;dirty=true;} }
+  if(dirty)save();
+}
+async function doLogin(){
+  const u=$('#lg_u').value.trim(),p=$('#lg_p').value;
+  const rec=NX.db.users.find(x=>x.u===u);
+  if(!rec){toast('Unknown user','bad');return;}
+  const h=await pbkdf2(p,rec.salt);
+  if(h!==rec.hash){toast('Wrong password','bad');return;}
+  NX.user=rec; sessionStorage.setItem('nx_u',u); logAct('login',u); save();
+  document.getElementById('login').style.display='none'; document.getElementById('app').style.display='flex';
+  buildNav(); go('dash'); toast('Welcome, '+rec.name,'ok');
+}
+function logout(){NX.user=null;sessionStorage.removeItem('nx_u');location.reload();}
+
+/* ---------------- RBAC + router ---------------- */
+const ROUTES={
+  dash:{t:'Dashboard',i:'\u25A6',g:'OPERATE'}, pos:{t:'Point of Sale',i:'\uD83D\uDED2',g:'OPERATE'},
+  scan:{t:'Scan Hub',i:'\u25A5',g:'OPERATE'}, inv:{t:'Inventory',i:'\u25A4',g:'OPERATE'},
+  cust:{t:'Customers',i:'\u25EB',g:'MANAGE'}, supp:{t:'Suppliers & PO',i:'\u21C4',g:'MANAGE'},
+  quote:{t:'Quotations',i:'\u270E',g:'MANAGE'}, deliv:{t:'Deliveries',i:'\u25A3',g:'MANAGE'},
+  bi:{t:'Business Intel',i:'\u25D4',g:'INTELLIGENCE'}, cyra:{t:'CYRA AI/ML',i:'\u25C8',g:'INTELLIGENCE'},
+  zread:{t:'Z-Reading',i:'\u03A3',g:'INTELLIGENCE'},
+  notif:{t:'Notifications',i:'\u2709',g:'PLATFORM'}, integ:{t:'Integration Hub',i:'\u26D3',g:'PLATFORM'},
+  users:{t:'Users & Roles',i:'\u2699',g:'PLATFORM'}, settings:{t:'Settings',i:'\u2726',g:'PLATFORM'},
+};
+const RBAC={
+  Admin:Object.keys(ROUTES),
+  Manager:['dash','pos','scan','inv','cust','supp','quote','deliv','bi','cyra','zread','notif'],
+  Cashier:['dash','pos','scan','cust','quote','zread'],
+  Warehouse:['dash','scan','inv','supp','deliv'],
+};
+function allowed(){return RBAC[NX.user&&NX.user.role]||[];}
+function buildNav(){
+  const side=$('#side'); side.innerHTML=''; let g='';
+  for(const k of allowed()){
+    const r=ROUTES[k];
+    if(r.g!==g){g=r.g;side.insertAdjacentHTML('beforeend','<div class="grp">'+g+'</div>');}
+    side.insertAdjacentHTML('beforeend','<button data-r="'+k+'" onclick="go(\''+k+'\')"><span>'+r.i+'</span>'+r.t+'</button>');
+  }
+  const bn=$('#bn'); bn.innerHTML='';
+  for(const k of ['dash','pos','scan','inv','cyra'].filter(k=>allowed().includes(k)))
+    bn.insertAdjacentHTML('beforeend','<button data-r="'+k+'" onclick="go(\''+k+'\')"><span class="i">'+ROUTES[k].i+'</span>'+ROUTES[k].t.split(' ')[0]+'</button>');
+}
+function go(r){
+  if(!allowed().includes(r)){toast('Access denied for role '+NX.user.role,'wn');return;}
+  NX.route=r; stopScan();
+  $$('#side button,#bn button').forEach(b=>b.classList.toggle('act',b.dataset.r===r));
+  RENDER[r](); $('#view').scrollTop=0;
+}
+
+/* ---------------- UI helpers ---------------- */
+function toast(m,c){const t=document.createElement('div');t.className='toast '+(c||'');t.textContent=m;
+  $('#toasts').append(t);setTimeout(()=>t.remove(),3600);}
+function openModal(html){$('#modalbox').innerHTML=html;$('#modal').classList.add('on');}
+function closeModal(){$('#modal').classList.remove('on');}
+function cv2d(cv){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+  const h=cv.dataset.h?+cv.dataset.h:210;
+  cv.width=r.width*d;cv.height=h*d;
+  const x=cv.getContext('2d');x.scale(d,d);return[x,r.width,h];}
+function lineChart(sel,labels,data,color){
+  color=color||'#00B8D9';
+  const cv=$(sel); if(!cv)return; const[x,W,H]=cv2d(cv);
+  const max=Math.max.apply(null,data.concat([1])),pad=34,bw=(W-pad-8)/(data.length-1||1);
+  x.strokeStyle='rgba(0,184,217,.12)';x.lineWidth=1;
+  for(let i=0;i<=3;i++){const y=12+(H-40)*i/3;x.beginPath();x.moveTo(pad,y);x.lineTo(W-4,y);x.stroke();
+    x.fillStyle='#8FA6CC';x.font='9px JetBrains Mono';x.fillText(num(Math.round(max*(1-i/3))),0,y+3);}
+  x.beginPath();
+  data.forEach((v,i)=>{const px=pad+i*bw,py=12+(H-40)*(1-v/max);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.strokeStyle=color;x.lineWidth=2;x.stroke();
+  x.lineTo(pad+(data.length-1)*bw,H-28);x.lineTo(pad,H-28);x.closePath();
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,color+'44');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fill();
+  x.fillStyle='#8FA6CC';x.font='9px JetBrains Mono';
+  const step=Math.ceil(labels.length/6);
+  labels.forEach((l,i)=>{if(i%step===0)x.fillText(l,pad+i*bw-10,H-12);});
+}
+function barChart(sel,labels,data,color){
+  color=color||'#FFD60A';
+  const cv=$(sel); if(!cv)return; const[x,W,H]=cv2d(cv);
+  const max=Math.max.apply(null,data.concat([1])),pad=34,bw=(W-pad-8)/data.length;
+  data.forEach((v,i)=>{const bh=(H-44)*v/max;
+    x.fillStyle=color;x.globalAlpha=.85;x.fillRect(pad+i*bw+3,H-28-bh,bw-6,bh);x.globalAlpha=1;
+    x.fillStyle='#8FA6CC';x.font='9px JetBrains Mono';
+    x.fillText(String(labels[i]).slice(0,7),pad+i*bw+2,H-12);});
+  x.fillStyle='#8FA6CC';x.font='9px JetBrains Mono';x.fillText(num(Math.round(max)),0,16);
+}
+function donut(sel,items){
+  const cv=$(sel); if(!cv)return; const[x,W,H]=cv2d(cv);
+  const tot=items.reduce((a,i)=>a+i.v,0)||1,cx=H/2,cy=H/2,R=H/2-10;let a0=-Math.PI/2;
+  const cols=['#00B8D9','#FFD60A','#2ED573','#FF6B77','#9B7BFF','#FFA502','#4BC0E0','#F368E0','#7ED6DF','#E056A0'];
+  items.forEach((it,i)=>{const a1=a0+2*Math.PI*it.v/tot;
+    x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();x.fillStyle=cols[i%10];x.fill();a0=a1;});
+  x.beginPath();x.arc(cx,cy,R*.58,0,7);x.fillStyle='#0C2247';x.fill();
+  items.slice(0,8).forEach((it,i)=>{x.fillStyle=cols[i%10];x.fillRect(H+14,12+i*18,9,9);
+    x.fillStyle='#EAF2FF';x.font='10px Inter';x.fillText(it.l+' \u2014 '+Math.round(it.v/tot*100)+'%',H+28,20+i*18);});
+}
+
+/* ---------------- analytics core ---------------- */
+function dailySales(days){
+  const map={},out=[];
+  NX.db.sales.forEach(s=>{map[s.date]=(map[s.date]||0)+s.total;});
+  for(let d=days-1;d>=0;d--){const ds=new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+    out.push({date:ds,v:+(map[ds]||0).toFixed(2)});}
+  return out;
+}
+function productVelocity(days){ // units/day per product over window
+  const cut=Date.now()-days*864e5,m={};
+  NX.db.sales.filter(s=>s.ts>=cut).forEach(s=>s.lines.forEach(l=>{m[l.pid]=(m[l.pid]||0)+l.qty;}));
+  return m;
+}
+function holt(series,h){ // Holt double exponential smoothing
+  if(series.length<3)return Array(h).fill(series[series.length-1]||0);
+  const a=.4,b=.2; let L=series[0],T=series[1]-series[0];
+  for(let i=1;i<series.length;i++){const pl=L;L=a*series[i]+(1-a)*(L+T);T=b*(L-pl)+(1-b)*T;}
+  return Array.from({length:h},(_,k)=>Math.max(0,L+(k+1)*T));
+}
+function zscores(series){
+  const n=series.length,mu=series.reduce((x,y)=>x+y,0)/n;
+  const sd=Math.sqrt(series.reduce((x,y)=>x+(y-mu)*(y-mu),0)/n)||1;
+  return series.map(v=>(v-mu)/sd);
+}
+function basketPairs(){
+  const c={};
+  NX.db.sales.forEach(s=>{const ids=[...new Set(s.lines.map(l=>l.sku))].sort();
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+      const k=ids[i]+' + '+ids[j];c[k]=(c[k]||0)+1;}});
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8);
+}
+function lowStock(){return NX.db.products.filter(p=>p.active&&p.stock<=p.reorder);}
+function stockValue(){return NX.db.products.reduce((a,p)=>a+p.stock*p.cost,0);}
+function cyraInsights(){
+  const out=[]; const d14=dailySales(14).map(d=>d.v);
+  const fc=holt(d14,7), z=zscores(d14), last=z[z.length-1];
+  const trend=fc[6]>d14[13]*1.05?'rising':fc[6]<d14[13]*.95?'softening':'steady';
+  out.push({t:'FORECAST',c:'cy',m:'7-day revenue outlook is '+trend+' \u2014 projected '+peso(fc.reduce((a,b)=>a+b,0))+' total ('+peso(fc[0])+' tomorrow).'});
+  if(Math.abs(last)>2)out.push({t:'ANOMALY',c:last>0?'yl':'bad',m:'Yesterday\u2019s revenue deviates '+last.toFixed(1)+'\u03C3 from the 14-day baseline \u2014 '+(last>0?'demand spike, check stock cover.':'demand dip, review foot traffic / weather / price moves.')});
+  const ls=lowStock();
+  if(ls.length)out.push({t:'REORDER',c:'wn',m:ls.length+' SKU(s) at or below reorder point: '+ls.slice(0,4).map(p=>p.sku).join(', ')+(ls.length>4?'\u2026':'')+'. Draft POs from Suppliers & PO.'});
+  const vel=productVelocity(14);
+  const risk=NX.db.products.filter(p=>{const v=(vel[p.id]||0)/14;return v>0&&p.stock/v<7;}).sort((a,b)=>(a.stock/((vel[a.id]||1)/14))-(b.stock/((vel[b.id]||1)/14)));
+  if(risk.length)out.push({t:'STOCKOUT RISK',c:'bad',m:risk.slice(0,3).map(p=>p.sku+' (\u2248'+Math.max(1,Math.round(p.stock/((vel[p.id]||1)/14)))+'d cover)').join(', ')+' will deplete within a week at current velocity.'});
+  const dead=NX.db.products.filter(p=>!(vel[p.id]>0)&&p.stock>0);
+  if(dead.length)out.push({t:'DEAD STOCK',c:'wn',m:dead.length+' SKU(s) with zero movement in 14 days tying up '+peso(dead.reduce((a,p)=>a+p.stock*p.cost,0))+' \u2014 consider bundling or promo.'});
+  const bp=basketPairs();
+  if(bp.length)out.push({t:'BASKET MINING',c:'ok',m:'Top co-purchase: '+bp[0][0]+' ('+bp[0][1]+'\u00D7). Position together / offer a contractor bundle.'});
+  return out;
+}
+
+/* ---------------- DASHBOARD ---------------- */
+const RENDER={};
+RENDER.dash=function(){
+  const d=dailySales(14), tv=d[13].v, yv=d[12].v||1;
+  const txn=NX.db.sales.filter(s=>s.date===today()).length;
+  const ls=lowStock(), ar=NX.db.customers.reduce((a,c)=>a+c.balance,0);
+  const ins=cyraInsights();
+  const cloud=NX.db.meta.mode==='CLOUD';
+  $('#view').innerHTML=`
+  <div class="statusstrip">
+    <span class="st"><span class="dot c"></span>DATA TIER: ${NX.db.meta.mode}</span>
+    <span class="st"><span class="dot ${cloud?'':'w'}"></span>SHEETS SYNC: ${cloud?'LINKED':'STANDBY'}</span>
+    <span class="st"><span class="dot ${ls.length?'w':''}"></span>STOCK ALERTS: ${ls.length}</span>
+    <span class="st"><span class="dot"></span>CYRA OVERWATCH: ${NX.db.meta.overwatch?'ACTIVE':'OFF'}</span>
+    <span class="st"><span class="dot c"></span>OUTBOX: ${NX.db.outbox.length}</span>
+  </div>
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="card kpi"><div class="l">Sales Today</div><div class="v yl">${peso(tv)}</div>
+      <div class="d ${tv>=yv?'up':'dn'}">${tv>=yv?'\u25B2':'\u25BC'} ${Math.abs(((tv-yv)/yv*100)).toFixed(1)}% vs yesterday</div></div>
+    <div class="card kpi"><div class="l">Transactions</div><div class="v">${txn}</div><div class="d cy">${NX.db.sales.length} lifetime</div></div>
+    <div class="card kpi"><div class="l">Inventory Value</div><div class="v cy">${peso(stockValue())}</div><div class="d">${NX.db.products.length} SKUs at cost</div></div>
+    <div class="card kpi"><div class="l">Receivables</div><div class="v ${ar?'wn':'up'}">${peso(ar)}</div><div class="d">${NX.db.customers.filter(c=>c.balance>0).length} accounts open</div></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><h3>Revenue \u00B7 last 14 days</h3><canvas class="chart" id="c_rev"></canvas></div>
+    <div class="card"><h3>Category mix \u00B7 30 days</h3><canvas class="chart" id="c_mix"></canvas></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>\u25C8 CYRA Overwatch feed</h3>
+      ${ins.map(i=>`<div style="padding:8px 0;border-bottom:1px solid rgba(0,184,217,.08)">
+        <span class="tag ${i.c==='cy'?'cy':i.c}">${i.t}</span>
+        <div style="font-size:13px;margin-top:5px;line-height:1.45">${i.m}</div></div>`).join('')||'<div class="empty">All quiet.</div>'}
+    </div>
+    <div class="card"><h3>Reorder alerts</h3>
+      ${ls.length?`<div class="tbl-wrap"><table><tr><th>SKU</th><th>Item</th><th>Stock</th><th>Reorder</th><th></th></tr>
+      ${ls.map(p=>`<tr><td class="mono">${p.sku}</td><td>${esc(p.name)}</td>
+        <td class="mono dn">${num(p.stock)} ${p.uom}</td><td class="mono">${num(p.reorder)}</td>
+        <td><button class="btn sm sec" onclick="go('supp')">PO \u2192</button></td></tr>`).join('')}</table></div>`
+      :'<div class="empty">No SKUs below reorder point. \u2713</div>'}
+    </div>
+  </div>`;
+  lineChart('#c_rev',d.map(x=>x.date.slice(5)),d.map(x=>x.v));
+  const mix={};NX.db.sales.filter(s=>s.ts>Date.now()-30*864e5).forEach(s=>s.lines.forEach(l=>{
+    const p=NX.db.products.find(p=>p.id===l.pid);const c=p?p.cat:'Other';mix[c]=(mix[c]||0)+l.qty*l.price;}));
+  donut('#c_mix',Object.entries(mix).map(([l,v])=>({l:l.split(' ')[0],v})).sort((a,b)=>b.v-a.v));
+};
+
+/* ---------------- INVENTORY ---------------- */
+RENDER.inv=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Inventory</h2><span class="sub">${NX.db.products.length} SKUs \u00B7 ${peso(stockValue())} at cost</span>
+    <span class="spacer"></span>
+    <button class="btn sm sec" onclick="exportCSV('products')">CSV</button>
+    <button class="btn sm sec" onclick="exportXLS('products')">Excel</button>
+    <button class="btn sm sec" onclick="importCSVDlg()">Import</button>
+    <button class="btn sm" onclick="editProduct('')">+ New item</button></div>
+  <div class="searchrow">
+    <input id="inv_q" placeholder="Search name / SKU / barcode\u2026" oninput="invTable()">
+    <select id="inv_c" onchange="invTable()"><option value="">All categories</option>
+      ${NX.db.cats.map(c=>`<option>${c}</option>`).join('')}</select>
+    <select id="inv_f" onchange="invTable()"><option value="">All stock levels</option>
+      <option value="low">Below reorder</option><option value="dead">No 14-day movement</option></select>
+  </div>
+  <div class="card"><div class="tbl-wrap" id="inv_t"></div></div>`;
+  invTable();
+};
+function invTable(){
+  const q=($('#inv_q').value||'').toLowerCase(),c=$('#inv_c').value,f=$('#inv_f').value;
+  const vel=productVelocity(14);
+  let rows=NX.db.products.filter(p=>
+    (!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.barcode.includes(q))&&
+    (!c||p.cat===c)&&
+    (f!=='low'||p.stock<=p.reorder)&&(f!=='dead'||!(vel[p.id]>0)));
+  $('#inv_t').innerHTML=`<table><tr><th>SKU</th><th>Item</th><th>Category</th><th>Stock</th><th>Cover</th><th>Price</th><th>Bin</th><th></th></tr>
+  ${rows.map(p=>{const v=(vel[p.id]||0)/14,cover=v?Math.round(p.stock/v):null;
+    const pct=Math.min(100,p.stock/(p.reorder*2||1)*100);
+    return `<tr><td class="mono">${p.sku}</td>
+    <td><b>${esc(p.name)}</b><div class="mono" style="font-size:10px;color:var(--mut)">\u25AE ${p.barcode}${p.rfid?' \u00B7 RFID '+p.rfid:''}</div></td>
+    <td style="font-size:12px">${p.cat}</td>
+    <td><span class="mono ${p.stock<=p.reorder?'dn':''}">${num(p.stock)} ${p.uom}</span>
+      <div class="bar" style="margin-top:4px;width:70px"><i style="width:${pct}%"></i></div></td>
+    <td class="mono">${cover===null?'\u2014':cover+'d'}</td>
+    <td class="mono yl">${peso(p.price)}</td><td class="mono">${p.bin}</td>
+    <td style="white-space:nowrap"><button class="btn sm sec" onclick="adjStock('${p.id}')">\u00B1</button>
+      <button class="btn sm sec" onclick="editProduct('${p.id}')">Edit</button></td></tr>`;}).join('')||'<tr><td colspan="8"><div class="empty">No items match.</div></td></tr>'}
+  </table>`;
+}
+function editProduct(id){
+  const p=NX.db.products.find(x=>x.id===id)||{id:'',sku:'',barcode:'',rfid:'',name:'',cat:NX.db.cats[0],uom:'pc',cost:0,price:0,stock:0,reorder:0,bin:'',active:1};
+  openModal(`<h3>${id?'Edit':'New'} item</h3>
+  <label>Item name</label><input id="p_name" value="${esc(p.name)}">
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>SKU</label><input id="p_sku" value="${esc(p.sku)}"></div>
+    <div><label>Barcode / EAN</label><input id="p_bar" value="${esc(p.barcode)}"></div>
+    <div><label>RFID EPC</label><input id="p_rfid" value="${esc(p.rfid)}" placeholder="scan or type"></div>
+    <div><label>Category</label><select id="p_cat">${NX.db.cats.map(c=>`<option ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div><label>Unit</label><input id="p_uom" value="${esc(p.uom)}"></div>
+    <div><label>Bin / location</label><input id="p_bin" value="${esc(p.bin)}"></div>
+    <div><label>Cost</label><input id="p_cost" type="number" step="0.01" value="${p.cost}"></div>
+    <div><label>Selling price</label><input id="p_price" type="number" step="0.01" value="${p.price}"></div>
+    <div><label>Stock on hand</label><input id="p_stock" type="number" value="${p.stock}"></div>
+    <div><label>Reorder point</label><input id="p_re" type="number" value="${p.reorder}"></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px">
+    <button class="btn" style="flex:1" onclick="saveProduct('${id}')">Save item</button>
+    ${id?`<button class="btn dgr sm" onclick="delProduct('${id}')">Delete</button>`:''}
+  </div>`);
+}
+function saveProduct(id){
+  const v=k=>$('#p_'+k).value;
+  const o={sku:v('sku').trim(),barcode:v('bar').trim(),rfid:v('rfid').trim(),name:v('name').trim(),cat:v('cat'),
+    uom:v('uom'),bin:v('bin'),cost:+v('cost'),price:+v('price'),stock:+v('stock'),reorder:+v('re'),active:1};
+  if(!o.name||!o.sku){toast('Name and SKU are required','wn');return;}
+  if(id){Object.assign(NX.db.products.find(x=>x.id===id),o);}
+  else{o.id=uid('PRD');NX.db.products.push(o);}
+  logAct('product.save',o.sku); queueSync('products'); save(); closeModal(); invTable(); toast('Item saved','ok');
+}
+function delProduct(id){const p=NX.db.products.find(x=>x.id===id);
+  if(!confirm('Delete '+p.sku+'?'))return;
+  NX.db.products=NX.db.products.filter(x=>x.id!==id);logAct('product.del',p.sku);
+  queueSync('products');save();closeModal();invTable();toast('Item deleted','ok');}
+function adjStock(id){
+  const p=NX.db.products.find(x=>x.id===id);
+  openModal(`<h3>Adjust stock \u2014 ${esc(p.name)}</h3>
+  <div class="mono" style="color:var(--mut);font-size:12px">On hand: ${num(p.stock)} ${p.uom} \u00B7 Bin ${p.bin}</div>
+  <label>Adjustment (+ receive / \u2212 issue or count loss)</label><input id="adj_q" type="number" placeholder="e.g. 50 or -3">
+  <label>Reason</label><select id="adj_r"><option>Stock receive</option><option>Cycle count</option><option>Damage / breakage</option><option>Site issue</option><option>Return to supplier</option></select>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="applyAdj('${id}')">Apply adjustment</button>`);
+}
+function applyAdj(id){
+  const p=NX.db.products.find(x=>x.id===id),q=+$('#adj_q').value||0;
+  if(!q){toast('Enter a quantity','wn');return;}
+  p.stock=Math.max(0,p.stock+q);
+  logAct('stock.adj',p.sku+' '+(q>0?'+':'')+q+' ('+$('#adj_r').value+')');
+  queueSync('products'); save(); closeModal(); invTable();
+  toast(p.sku+' \u2192 '+num(p.stock)+' '+p.uom,'ok'); checkLow(p);
+}
+
+/* ---------------- POS ---------------- */
+RENDER.pos=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Point of Sale</h2><span class="sub">VAT-inclusive pricing \u00B7 RA 9994/10754 SC-PWD ready</span>
+    <span class="spacer"></span><button class="btn sm sec" onclick="startScan('pos')">\u25A5 Camera scan</button>
+    <button class="btn sm ${NX.wedgeOn?'yel':'sec'}" onclick="toggleWedge()">Wedge: ${NX.wedgeOn?'ON':'OFF'}</button></div>
+  <div class="pos">
+    <div>
+      <div class="searchrow"><input id="pos_q" placeholder="Search or scan item\u2026" oninput="posGrid()">
+        <select id="pos_c" onchange="posGrid()"><option value="">All</option>${NX.db.cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="grid g4" id="pos_grid"></div>
+    </div>
+    <div class="card" style="position:sticky;top:70px;align-self:start">
+      <h3>Cart</h3>
+      <select id="pos_cust">${NX.db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+      <div id="pos_cart" style="margin:8px 0;max-height:36vh;overflow-y:auto"></div>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;font-family:var(--body)">
+        <input type="checkbox" id="pos_sc" style="width:auto" onchange="posCart()"> SC / PWD (20% less, VAT-exempt)</label>
+      <div id="pos_tot"></div>
+      <label>Payment</label>
+      <select id="pos_pay"><option>Cash</option><option>GCash</option><option>Card</option><option>Bank Transfer</option><option>Charge (AR)</option></select>
+      <label>Amount tendered</label><input id="pos_tender" type="number" step="0.01" placeholder="0.00">
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn yel" style="flex:1" onclick="checkout()">CHECKOUT</button>
+        <button class="btn dgr sm" onclick="NX.cart=[];posCart()">Void</button>
+      </div>
+    </div>
+  </div>`;
+  posGrid(); posCart();
+};
+function posGrid(){
+  const q=($('#pos_q')&&$('#pos_q').value||'').toLowerCase(),c=$('#pos_c')?$('#pos_c').value:'';
+  const rows=NX.db.products.filter(p=>p.active&&(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.barcode.includes(q))&&(!c||p.cat===c)).slice(0,60);
+  $('#pos_grid').innerHTML=rows.map(p=>`<button class="pitem" onclick="addCart('${p.id}')">
+    <div class="nm">${esc(p.name)}</div><div class="sk">${p.sku} \u00B7 ${num(p.stock)} ${p.uom}</div>
+    <div class="pr">${peso(p.price)}</div></button>`).join('');
+}
+function addCart(id,qty){
+  const p=NX.db.products.find(x=>x.id===id); if(!p)return;
+  const l=NX.cart.find(x=>x.pid===id);
+  const add=qty||1;
+  if((l?l.qty:0)+add>p.stock){toast('Only '+num(p.stock)+' '+p.uom+' on hand','wn');}
+  if(l)l.qty+=add; else NX.cart.push({pid:id,sku:p.sku,name:p.name,uom:p.uom,price:p.price,cost:p.cost,qty:add});
+  posCart(); if(navigator.vibrate)navigator.vibrate(20);
+}
+function cartQty(i,d){NX.cart[i].qty+=d;if(NX.cart[i].qty<=0)NX.cart.splice(i,1);posCart();}
+function cartTotals(){
+  const sub=NX.cart.reduce((a,l)=>a+l.qty*l.price,0);
+  const sc=$('#pos_sc')&&$('#pos_sc').checked;
+  let net,vat,disc;
+  if(sc){net=sub/1.12*0.8;vat=0;disc=sub-net;}
+  else{net=sub;vat=sub-sub/1.12;disc=0;}
+  return{sub,net:+net.toFixed(2),vat:+vat.toFixed(2),disc:+disc.toFixed(2),sc};
+}
+function posCart(){
+  const el=$('#pos_cart'); if(!el)return;
+  el.innerHTML=NX.cart.map((l,i)=>`<div class="cartline">
+    <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.name)}</div>
+      <div class="mono" style="font-size:10.5px;color:var(--mut)">${peso(l.price)} \u00D7 ${l.qty} ${l.uom}</div></div>
+    <div class="qtybox"><button onclick="cartQty(${i},-1)">\u2212</button><span class="mono">${l.qty}</span><button onclick="cartQty(${i},1)">+</button></div>
+    <div class="mono yl" style="width:76px;text-align:right">${peso(l.qty*l.price)}</div></div>`).join('')||'<div class="empty">Cart is empty \u2014 tap items or scan.</div>';
+  const t=cartTotals();
+  $('#pos_tot').innerHTML=`
+    <div class="totrow"><span>Subtotal</span><span class="mono">${peso(t.sub)}</span></div>
+    ${t.disc?`<div class="totrow"><span>SC/PWD discount</span><span class="mono dn">\u2212${peso(t.disc)}</span></div>`:''}
+    <div class="totrow"><span>VAT (12%)</span><span class="mono">${t.sc?'exempt':peso(t.vat)}</span></div>
+    <div class="totrow big"><span>TOTAL</span><span>${peso(t.net)}</span></div>`;
+}
+function checkout(){
+  if(!NX.cart.length){toast('Cart is empty','wn');return;}
+  const t=cartTotals(),pay=$('#pos_pay').value,tender=+$('#pos_tender').value||0;
+  const cust=NX.db.customers.find(c=>c.id===$('#pos_cust').value);
+  if(pay!=='Charge (AR)'&&tender<t.net){toast('Tendered amount is short by '+peso(t.net-tender),'bad');return;}
+  if(pay==='Charge (AR)'){
+    if(cust.type==='Walk-in'){toast('Charge sales need a customer account','wn');return;}
+    if(cust.balance+t.net>cust.credit){toast('Over credit limit ('+peso(cust.credit)+')','bad');return;}
+    cust.balance=+(cust.balance+t.net).toFixed(2);
+  }
+  const sale={id:uid('SAL'),ts:Date.now(),date:today(),cust:cust.id,custName:cust.name,
+    lines:NX.cart.map(l=>({...l})),sub:t.sub,disc:t.disc,discType:t.sc?'SC/PWD':'',
+    vat:t.vat,total:t.net,pay,tendered:tender,change:pay==='Charge (AR)'?0:+(tender-t.net).toFixed(2),cashier:NX.user.u};
+  NX.db.sales.push(sale);
+  NX.cart.forEach(l=>{const p=NX.db.products.find(x=>x.id===l.pid);if(p){p.stock=Math.max(0,p.stock-l.qty);checkLow(p);}});
+  logAct('pos.sale',sale.id+' '+peso(sale.total));
+  queueSync('sales'); queueSync('products'); save();
+  showReceipt(sale); NX.cart=[]; posCart(); posGrid();
+}
+function showReceipt(s){
+  const m=NX.db.meta;
+  openModal(`<div id="rcpt">
+    <div class="c"><b>${esc(m.store)}</b><br>${esc(m.addr)}<br>TIN ${m.tin} \u00B7 ${m.phone}</div><hr>
+    OR# ${s.id}<br>${new Date(s.ts).toLocaleString('en-PH')}<br>Cashier: ${s.cashier} \u00B7 ${esc(s.custName)}<hr>
+    <table>${s.lines.map(l=>`<tr><td>${esc(l.name)}<br>&nbsp;&nbsp;${l.qty} ${l.uom} @ ${peso(l.price)}</td><td style="text-align:right">${peso(l.qty*l.price)}</td></tr>`).join('')}</table><hr>
+    <table>
+      <tr><td>Subtotal</td><td style="text-align:right">${peso(s.sub)}</td></tr>
+      ${s.disc?`<tr><td>${s.discType} discount</td><td style="text-align:right">-${peso(s.disc)}</td></tr>`:''}
+      <tr><td>VAT 12%</td><td style="text-align:right">${s.discType?'EXEMPT':peso(s.vat)}</td></tr>
+      <tr><td><b>TOTAL</b></td><td style="text-align:right"><b>${peso(s.total)}</b></td></tr>
+      <tr><td>${s.pay}</td><td style="text-align:right">${peso(s.tendered||s.total)}</td></tr>
+      ${s.change?`<tr><td>Change</td><td style="text-align:right">${peso(s.change)}</td></tr>`:''}
+    </table><hr>
+    <div class="c">Precision \u00B7 Scale \u00B7 Control<br>Thank you \u2014 balik kamo!</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="btn" style="flex:1" onclick="window.print()">Print</button>
+    <button class="btn sec" style="flex:1" onclick="notifyReceipt('${s.id}')">Send to customer</button>
+    <button class="btn sec sm" onclick="closeModal()">Done</button>
+  </div>`);
+}
+function checkLow(p){
+  if(p.stock<=p.reorder){
+    NX.db.notifs.unshift({id:uid('NTF'),ts:Date.now(),ch:'system',to:'\u2014',subj:'LOW STOCK: '+p.sku,
+      body:p.name+' at '+p.stock+' '+p.uom+' (reorder point '+p.reorder+')',status:'logged'});
+    if(NX.db.meta.overwatch)toast('\u25C8 CYRA: '+p.sku+' hit reorder point','wn');
+    queueSync('notifs');
+  }
+}
+
+/* ---------------- SCAN HUB (camera / wedge / RFID / NFC) ---------------- */
+RENDER.scan=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Scan Hub</h2><span class="sub">AIDC \u2014 camera barcode \u00B7 keyboard-wedge \u00B7 UHF RFID (Web Serial) \u00B7 NFC</span></div>
+  <div class="grid g2">
+    <div class="card"><h3>Phone camera barcode</h3>
+      <div class="scanline"><video id="scanvid" playsinline muted></video></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" style="flex:1" onclick="startScan('lookup')">Start camera</button>
+        <button class="btn sec" onclick="stopScan()">Stop</button></div>
+      <div class="mono" id="scan_msg" style="font-size:11px;color:var(--mut);margin-top:8px">BarcodeDetector: ${'BarcodeDetector' in window?'available \u2713':'not supported \u2014 use wedge or manual entry'}</div>
+    </div>
+    <div class="card"><h3>Handheld & RFID</h3>
+      <label>Manual / wedge entry</label>
+      <input id="scan_manual" placeholder="Scan into this field or type code, then Enter" onkeydown="if(event.key==='Enter')handleCode(this.value.trim(),'manual'),this.value=''">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn sec sm ${NX.wedgeOn?'yel':''}" onclick="toggleWedge()">Global wedge: ${NX.wedgeOn?'ON':'OFF'}</button>
+        <button class="btn sec sm" onclick="connectRFID()">\u25CE Connect UHF RFID (Serial)</button>
+        <button class="btn sec sm" onclick="readNFC()">\u25C9 Read NFC tag</button>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--mut);margin-top:10px">
+        Wedge mode captures fast keystroke bursts from Bluetooth/USB handheld scanners anywhere in the app.
+        UHF readers stream EPC lines at 115200 baud over Web Serial; EPCs map to the item RFID field.</div>
+      <h3 style="margin-top:14px">Recent scans</h3><div id="scan_log">${scanLogHTML()}</div>
+    </div>
+  </div>`;
+};
+NX.scanLog=[];
+function scanLogHTML(){return NX.scanLog.slice(0,8).map(s=>`<div class="mono" style="font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(0,184,217,.08)">
+  <span class="cy">${s.src}</span> ${esc(s.code)} \u2192 ${s.hit?'<span class="up">'+esc(s.hit)+'</span>':'<span class="dn">no match</span>'}</div>`).join('')||'<div class="empty">No scans yet.</div>';}
+async function startScan(target){
+  NX.scanTarget=target;
+  if(NX.route!=='scan'&&target==='lookup')go('scan');
+  const vid=$('#scanvid'); if(!vid){toast('Open Scan Hub first','wn');if(target==='pos')NX.scanTarget='pos';}
+  try{
+    NX.scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    if($('#scanvid')){$('#scanvid').srcObject=NX.scanStream;await $('#scanvid').play();}
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','qr_code','upc_a']});
+      NX.scanTimer=setInterval(async()=>{
+        const v=$('#scanvid'); if(!v||!NX.scanStream)return;
+        try{const codes=await det.detect(v);
+          if(codes.length){handleCode(codes[0].rawValue,'camera');}}catch(e){}
+      },500);
+    } else toast('No BarcodeDetector \u2014 camera preview only; use wedge','wn');
+  }catch(e){toast('Camera unavailable: '+e.message,'bad');}
+}
+function stopScan(){
+  if(NX.scanTimer){clearInterval(NX.scanTimer);NX.scanTimer=null;}
+  if(NX.scanStream){NX.scanStream.getTracks().forEach(t=>t.stop());NX.scanStream=null;}
+}
+let lastScan={code:'',t:0};
+function handleCode(code,src){
+  if(!code)return;
+  if(code===lastScan.code&&Date.now()-lastScan.t<2200)return;
+  lastScan={code,t:Date.now()};
+  const p=NX.db.products.find(x=>x.barcode===code||x.sku===code||x.rfid===code);
+  NX.scanLog.unshift({code,src,hit:p?p.sku:null});
+  if($('#scan_log'))$('#scan_log').innerHTML=scanLogHTML();
+  if(navigator.vibrate)navigator.vibrate(p?[30,40,30]:120);
+  if(!p){toast('No item for code '+code,'wn');return;}
+  if(NX.scanTarget==='pos'||NX.route==='pos'){addCart(p.id);toast('+1 '+p.sku,'ok');}
+  else openModal(`<h3>${esc(p.name)}</h3>
+    <div class="mono" style="color:var(--mut);font-size:12px">${p.sku} \u00B7 ${p.cat} \u00B7 Bin ${p.bin}</div>
+    <div class="grid g3" style="margin:12px 0">
+      <div class="card kpi"><div class="l">On hand</div><div class="v">${num(p.stock)}</div><div class="d">${p.uom}</div></div>
+      <div class="card kpi"><div class="l">Price</div><div class="v yl" style="font-size:20px">${peso(p.price)}</div></div>
+      <div class="card kpi"><div class="l">Reorder at</div><div class="v" style="font-size:20px">${num(p.reorder)}</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="closeModal();go('pos');addCart('${p.id}')">Add to POS</button>
+      <button class="btn sec" style="flex:1" onclick="closeModal();adjStock('${p.id}')">Adjust stock</button>
+    </div>`);
+}
+/* keyboard wedge: fast burst + Enter */
+let wedgeBuf='',wedgeT=0;
+document.addEventListener('keydown',e=>{
+  if(!NX.wedgeOn)return;
+  const tag=(document.activeElement||{}).tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA')return;
+  const now=Date.now();
+  if(now-wedgeT>80)wedgeBuf='';
+  wedgeT=now;
+  if(e.key==='Enter'){if(wedgeBuf.length>=4)handleCode(wedgeBuf,'wedge');wedgeBuf='';}
+  else if(e.key.length===1)wedgeBuf+=e.key;
+});
+function toggleWedge(){NX.wedgeOn=!NX.wedgeOn;toast('Wedge capture '+(NX.wedgeOn?'ON':'OFF'));if(RENDER[NX.route])RENDER[NX.route]();}
+async function connectRFID(){
+  if(!('serial' in navigator)){toast('Web Serial needs Chrome/Edge on desktop or Android','wn');return;}
+  try{
+    NX.serialPort=await navigator.serial.requestPort();
+    await NX.serialPort.open({baudRate:115200});
+    toast('RFID reader connected \u2014 streaming EPCs','ok');
+    const dec=new TextDecoderStream(); NX.serialPort.readable.pipeTo(dec.writable);
+    const rd=dec.readable.getReader(); let buf='';
+    while(true){const{value,done}=await rd.read(); if(done)break;
+      buf+=value; let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(line)handleCode(line,'rfid');}}
+  }catch(e){toast('RFID: '+e.message,'bad');}
+}
+async function readNFC(){
+  if(!('NDEFReader' in window)){toast('Web NFC needs Chrome on Android','wn');return;}
+  try{const r=new NDEFReader();await r.scan();toast('Hold tag near phone\u2026');
+    r.onreading=ev=>{const d=ev.message.records[0];
+      const code=d&&d.data?new TextDecoder().decode(d.data):ev.serialNumber;
+      handleCode(code,'nfc');};
+  }catch(e){toast('NFC: '+e.message,'bad');}
+}
+
+/* ---------------- CUSTOMERS ---------------- */
+RENDER.cust=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Customers</h2><span class="sub">${NX.db.customers.length} accounts \u00B7 AR ${peso(NX.db.customers.reduce((a,c)=>a+c.balance,0))}</span>
+    <span class="spacer"></span><button class="btn sm sec" onclick="exportCSV('customers')">CSV</button>
+    <button class="btn sm" onclick="editCust('')">+ New customer</button></div>
+  <div class="card"><div class="tbl-wrap"><table><tr><th>Name</th><th>Type</th><th>Contact</th><th>Credit limit</th><th>Balance</th><th></th></tr>
+  ${NX.db.customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td><span class="tag cy">${c.type}</span></td>
+    <td class="mono" style="font-size:11.5px">${esc(c.phone)}<br>${esc(c.email)}</td>
+    <td class="mono">${peso(c.credit)}</td>
+    <td class="mono ${c.balance?'wn':''}">${peso(c.balance)}</td>
+    <td style="white-space:nowrap">
+      ${c.phone?`<button class="btn sm sec" onclick="notifDlg('${c.id}')">\u2709</button>`:''}
+      ${c.balance?`<button class="btn sm sec" onclick="payAR('${c.id}')">Pay</button>`:''}
+      <button class="btn sm sec" onclick="editCust('${c.id}')">Edit</button></td></tr>`).join('')}
+  </table></div></div>`;
+};
+function editCust(id){
+  const c=NX.db.customers.find(x=>x.id===id)||{name:'',type:'Contractor',phone:'',email:'',credit:0,balance:0};
+  openModal(`<h3>${id?'Edit':'New'} customer</h3>
+  <label>Name / company</label><input id="c_name" value="${esc(c.name)}">
+  <label>Type</label><select id="c_type">${['Walk-in','Contractor','Government','Reseller'].map(t=>`<option ${t===c.type?'selected':''}>${t}</option>`).join('')}</select>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>Phone (+63\u2026)</label><input id="c_phone" value="${esc(c.phone)}"></div>
+    <div><label>Email</label><input id="c_email" value="${esc(c.email)}"></div>
+    <div><label>Credit limit</label><input id="c_credit" type="number" value="${c.credit}"></div>
+    <div><label>Open balance</label><input id="c_bal" type="number" value="${c.balance}"></div></div>
+  <button class="btn" style="width:100%;margin-top:14px" onclick="saveCust('${id}')">Save customer</button>`);
+}
+function saveCust(id){
+  const o={name:$('#c_name').value.trim(),type:$('#c_type').value,phone:$('#c_phone').value.trim(),
+    email:$('#c_email').value.trim(),credit:+$('#c_credit').value||0,balance:+$('#c_bal').value||0};
+  if(!o.name){toast('Name required','wn');return;}
+  if(id)Object.assign(NX.db.customers.find(x=>x.id===id),o);
+  else{o.id=uid('CUS');NX.db.customers.push(o);}
+  queueSync('customers');save();closeModal();RENDER.cust();toast('Customer saved','ok');
+}
+function payAR(id){
+  const c=NX.db.customers.find(x=>x.id===id);
+  const amt=+prompt('Payment amount for '+c.name+' (balance '+peso(c.balance)+'):','');
+  if(!amt)return; c.balance=Math.max(0,+(c.balance-amt).toFixed(2));
+  logAct('ar.payment',c.name+' '+peso(amt));queueSync('customers');save();RENDER.cust();toast('Payment posted','ok');
+}
+
+/* ---------------- SUPPLIERS + PO ---------------- */
+RENDER.supp=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Suppliers & Purchase Orders</h2><span class="spacer"></span>
+    <button class="btn sm sec" onclick="editSupp('')">+ Supplier</button>
+    <button class="btn sm" onclick="newPO()">+ Purchase order</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>Suppliers</h3><div class="tbl-wrap"><table><tr><th>Name</th><th>Terms</th><th>Contact</th><th></th></tr>
+      ${NX.db.suppliers.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.terms)}</td>
+      <td class="mono" style="font-size:11.5px">${esc(s.contact)}<br>${esc(s.email)}</td>
+      <td><button class="btn sm sec" onclick="editSupp('${s.id}')">Edit</button></td></tr>`).join('')}</table></div></div>
+    <div class="card"><h3>Purchase orders</h3><div class="tbl-wrap"><table><tr><th>PO#</th><th>Supplier</th><th>Value</th><th>Status</th><th></th></tr>
+      ${NX.db.pos.slice().reverse().map(po=>`<tr><td class="mono">${po.id}</td><td>${esc(po.suppName)}</td>
+      <td class="mono yl">${peso(po.total)}</td>
+      <td><span class="tag ${po.status==='Received'?'ok':po.status==='Sent'?'cy':'wn'}">${po.status}</span></td>
+      <td style="white-space:nowrap">
+        ${po.status!=='Received'?`<button class="btn sm sec" onclick="receivePO('${po.id}')">Receive</button>`:''}
+        <button class="btn sm sec" onclick="sharePO('${po.id}')">Send</button></td></tr>`).join('')||'<tr><td colspan="5"><div class="empty">No POs yet \u2014 CYRA reorder alerts feed here.</div></td></tr>'}</table></div></div>
+  </div>`;
+};
+function editSupp(id){
+  const s=NX.db.suppliers.find(x=>x.id===id)||{name:'',contact:'',email:'',terms:'COD'};
+  openModal(`<h3>${id?'Edit':'New'} supplier</h3>
+  <label>Name</label><input id="s_name" value="${esc(s.name)}">
+  <label>Phone</label><input id="s_contact" value="${esc(s.contact)}">
+  <label>Email</label><input id="s_email" value="${esc(s.email)}">
+  <label>Terms</label><input id="s_terms" value="${esc(s.terms)}">
+  <button class="btn" style="width:100%;margin-top:14px" onclick="saveSupp('${id}')">Save supplier</button>`);
+}
+function saveSupp(id){
+  const o={name:$('#s_name').value.trim(),contact:$('#s_contact').value.trim(),email:$('#s_email').value.trim(),terms:$('#s_terms').value};
+  if(!o.name){toast('Name required','wn');return;}
+  if(id)Object.assign(NX.db.suppliers.find(x=>x.id===id),o);
+  else{o.id=uid('SUP');NX.db.suppliers.push(o);}
+  queueSync('suppliers');save();closeModal();RENDER.supp();toast('Supplier saved','ok');
+}
+function newPO(){
+  const low=lowStock();
+  openModal(`<h3>New purchase order</h3>
+  <label>Supplier</label><select id="po_s">${NX.db.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+  <label>Lines \u2014 CYRA pre-fills items at/below reorder (2\u00D7 reorder qty)</label>
+  <div id="po_lines" style="max-height:40vh;overflow-y:auto">
+  ${NX.db.products.map(p=>{const pre=low.includes(p)?Math.max(p.reorder*2-p.stock,p.reorder):'';
+    return `<div style="display:flex;gap:8px;align-items:center;padding:4px 0">
+      <div style="flex:1;font-size:12.5px">${esc(p.name)} <span class="mono" style="color:var(--mut)">(${num(p.stock)} ${p.uom})</span></div>
+      <input type="number" data-pid="${p.id}" class="po_q" value="${pre}" placeholder="0" style="width:84px">
+    </div>`;}).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:12px" onclick="savePO()">Create PO</button>`);
+}
+function savePO(){
+  const sup=NX.db.suppliers.find(s=>s.id===$('#po_s').value);
+  const lines=$$('.po_q').map(i=>({pid:i.dataset.pid,qty:+i.value||0})).filter(l=>l.qty>0)
+    .map(l=>{const p=NX.db.products.find(x=>x.id===l.pid);return{...l,sku:p.sku,name:p.name,uom:p.uom,cost:p.cost};});
+  if(!lines.length){toast('No quantities entered','wn');return;}
+  const po={id:uid('PO'),ts:Date.now(),supp:sup.id,suppName:sup.name,lines,
+    total:+lines.reduce((a,l)=>a+l.qty*l.cost,0).toFixed(2),status:'Draft'};
+  NX.db.pos.push(po);logAct('po.create',po.id);queueSync('pos');save();closeModal();RENDER.supp();toast('PO '+po.id+' created','ok');
+}
+function receivePO(id){
+  const po=NX.db.pos.find(x=>x.id===id);
+  if(!confirm('Receive all lines on '+id+' into stock?'))return;
+  po.lines.forEach(l=>{const p=NX.db.products.find(x=>x.id===l.pid);if(p)p.stock+=l.qty;});
+  po.status='Received';po.receivedTs=Date.now();
+  logAct('po.receive',id);queueSync('pos');queueSync('products');save();RENDER.supp();toast('GRN posted \u2014 stock updated','ok');
+}
+function sharePO(id){
+  const po=NX.db.pos.find(x=>x.id===id);const sup=NX.db.suppliers.find(s=>s.id===po.supp);
+  const txt='PURCHASE ORDER '+po.id+'\n'+NX.db.meta.store+'\n\n'+
+    po.lines.map(l=>l.qty+' '+l.uom+' \u00D7 '+l.name).join('\n')+
+    '\n\nTotal: '+peso(po.total)+'\nTerms: '+sup.terms+'\nDeliver to: '+NX.db.meta.addr;
+  po.status='Sent';save();
+  composeSend({to:sup.email,phone:sup.contact,subj:'PO '+po.id+' \u2014 '+NX.db.meta.store,body:txt});
+}
+
+/* ---------------- QUOTATIONS ---------------- */
+RENDER.quote=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Quotations</h2><span class="spacer"></span><button class="btn sm" onclick="newQuote()">+ New quotation</button></div>
+  <div class="card"><div class="tbl-wrap"><table><tr><th>Ref</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>
+  ${NX.db.quotes.slice().reverse().map(q=>`<tr><td class="mono">${q.id}</td><td>${esc(q.custName)}</td>
+    <td>${q.lines.length}</td><td class="mono yl">${peso(q.total)}</td>
+    <td><span class="tag ${q.status==='Won'?'ok':q.status==='Sent'?'cy':'wn'}">${q.status}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn sm sec" onclick="shareQuote('${q.id}')">Send</button>
+      ${q.status!=='Won'?`<button class="btn sm sec" onclick="quoteToSale('${q.id}')">\u2192 Sale</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">No quotations yet.</div></td></tr>'}
+  </table></div></div>`;
+};
+function newQuote(){
+  openModal(`<h3>New quotation</h3>
+  <label>Customer</label><select id="q_c">${NX.db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+  <label>Line items</label>
+  <div style="max-height:40vh;overflow-y:auto">${NX.db.products.map(p=>`
+    <div style="display:flex;gap:8px;align-items:center;padding:4px 0">
+      <div style="flex:1;font-size:12.5px">${esc(p.name)} <span class="mono yl">${peso(p.price)}</span></div>
+      <input type="number" data-pid="${p.id}" class="q_q" placeholder="0" style="width:84px"></div>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:12px" onclick="saveQuote()">Create quotation</button>`);
+}
+function saveQuote(){
+  const c=NX.db.customers.find(x=>x.id===$('#q_c').value);
+  const lines=$$('.q_q').map(i=>({pid:i.dataset.pid,qty:+i.value||0})).filter(l=>l.qty>0)
+    .map(l=>{const p=NX.db.products.find(x=>x.id===l.pid);return{...l,sku:p.sku,name:p.name,uom:p.uom,price:p.price,cost:p.cost};});
+  if(!lines.length){toast('No quantities entered','wn');return;}
+  const q={id:uid('QTN'),ts:Date.now(),cust:c.id,custName:c.name,lines,
+    total:+lines.reduce((a,l)=>a+l.qty*l.price,0).toFixed(2),status:'Draft',validity:'15 days'};
+  NX.db.quotes.push(q);queueSync('quotes');save();closeModal();RENDER.quote();toast('Quotation '+q.id+' saved','ok');
+}
+function shareQuote(id){
+  const q=NX.db.quotes.find(x=>x.id===id);const c=NX.db.customers.find(x=>x.id===q.cust)||{};
+  const txt='QUOTATION '+q.id+'\n'+NX.db.meta.store+'\n'+NX.db.meta.addr+'\n\nDear '+q.custName+',\n\n'+
+    q.lines.map(l=>l.qty+' '+l.uom+' \u00D7 '+l.name+' @ '+peso(l.price)+' = '+peso(l.qty*l.price)).join('\n')+
+    '\n\nTOTAL (VAT inc.): '+peso(q.total)+'\nValidity: '+q.validity+'\n\nPrecision \u00B7 Scale \u00B7 Control';
+  q.status='Sent';save();
+  composeSend({to:c.email||'',phone:c.phone||'',subj:'Quotation '+q.id,body:txt});
+}
+function quoteToSale(id){
+  const q=NX.db.quotes.find(x=>x.id===id);
+  NX.cart=q.lines.map(l=>({...l}));q.status='Won';save();go('pos');toast('Quotation loaded into POS cart','ok');
+}
+
+/* ---------------- DELIVERIES ---------------- */
+RENDER.deliv=function(){
+  const stages=['For Dispatch','In Transit','Delivered'];
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Deliveries</h2><span class="sub">yard dispatch board</span>
+    <span class="spacer"></span><button class="btn sm" onclick="newDeliv()">+ Delivery</button></div>
+  <div class="grid g3">
+  ${stages.map(st=>`<div class="card"><h3>${st} \u00B7 ${NX.db.deliveries.filter(d=>d.status===st).length}</h3>
+    ${NX.db.deliveries.filter(d=>d.status===st).map(d=>`
+      <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">
+        <b style="font-size:13px">${esc(d.custName)}</b>
+        <div class="mono" style="font-size:11px;color:var(--mut)">${d.id} \u00B7 ${esc(d.ref||'')}</div>
+        <div style="font-size:12px;margin:4px 0">${esc(d.addr)}</div>
+        <div class="mono" style="font-size:11px;color:var(--cyan)">Driver: ${esc(d.driver)}</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          ${st!=='Delivered'?`<button class="btn sm sec" onclick="advDeliv('${d.id}')">${st==='For Dispatch'?'Dispatch \u2192':'Mark delivered \u2713'}</button>`:''}
+          ${d.phone?`<button class="btn sm sec" onclick="delivNotify('${d.id}')">\u2709 Notify</button>`:''}
+        </div></div>`).join('')||'<div class="empty">\u2014</div>'}</div>`).join('')}
+  </div>`;
+};
+function newDeliv(){
+  openModal(`<h3>New delivery</h3>
+  <label>Customer</label><select id="d_c">${NX.db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+  <label>Reference (OR / PO)</label><input id="d_ref" placeholder="SAL-\u2026">
+  <label>Delivery address</label><input id="d_addr" placeholder="Site address">
+  <label>Driver / truck</label><input id="d_drv" placeholder="e.g. Jun \u00B7 Canter 6W">
+  <button class="btn" style="width:100%;margin-top:14px" onclick="saveDeliv()">Create delivery</button>`);
+}
+function saveDeliv(){
+  const c=NX.db.customers.find(x=>x.id===$('#d_c').value);
+  const d={id:uid('DLV'),ts:Date.now(),cust:c.id,custName:c.name,phone:c.phone,
+    ref:$('#d_ref').value.trim(),addr:$('#d_addr').value.trim(),driver:$('#d_drv').value.trim(),status:'For Dispatch'};
+  if(!d.addr){toast('Address required','wn');return;}
+  NX.db.deliveries.push(d);queueSync('deliveries');save();closeModal();RENDER.deliv();toast('Delivery created','ok');
+}
+function advDeliv(id){
+  const d=NX.db.deliveries.find(x=>x.id===id);
+  d.status=d.status==='For Dispatch'?'In Transit':'Delivered';
+  logAct('deliv.'+d.status,id);queueSync('deliveries');save();RENDER.deliv();
+}
+function delivNotify(id){
+  const d=NX.db.deliveries.find(x=>x.id===id);
+  const msg=d.status==='In Transit'
+    ?'Hi '+d.custName+'! Your order '+(d.ref||d.id)+' is on the way with driver '+d.driver+'. \u2014 '+NX.db.meta.store
+    :'Hi '+d.custName+'! Your order '+(d.ref||d.id)+' is scheduled for dispatch today. \u2014 '+NX.db.meta.store;
+  composeSend({to:'',phone:d.phone,subj:'Delivery update '+(d.ref||d.id),body:msg});
+}
+
+/* ---------------- BI ---------------- */
+RENDER.bi=function(){
+  const d30=dailySales(30);
+  const vel=productVelocity(30);
+  const top=Object.entries(vel).map(([pid,q])=>{const p=NX.db.products.find(x=>x.id===pid);
+    return p?{sku:p.sku,name:p.name,q,rev:0,gm:0,p}:null;}).filter(Boolean);
+  NX.db.sales.filter(s=>s.ts>Date.now()-30*864e5).forEach(s=>s.lines.forEach(l=>{
+    const t=top.find(x=>x.p.id===l.pid);if(t){t.rev+=l.qty*l.price;t.gm+=l.qty*(l.price-l.cost);}}));
+  top.sort((a,b)=>b.rev-a.rev);
+  const rev30=d30.reduce((a,x)=>a+x.v,0);
+  const cogs=NX.db.sales.filter(s=>s.ts>Date.now()-30*864e5).reduce((a,s)=>a+s.lines.reduce((x,l)=>x+l.qty*(l.cost||0),0),0);
+  const gm=rev30-cogs;
+  const payMix={};NX.db.sales.filter(s=>s.ts>Date.now()-30*864e5).forEach(s=>{payMix[s.pay]=(payMix[s.pay]||0)+s.total;});
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Business Intelligence</h2><span class="sub">rolling 30 days</span>
+    <span class="spacer"></span><button class="btn sm sec" onclick="exportXLS('sales')">Export sales</button></div>
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="card kpi"><div class="l">Revenue 30d</div><div class="v yl">${peso(rev30)}</div></div>
+    <div class="card kpi"><div class="l">Gross margin</div><div class="v up">${peso(gm)}</div><div class="d">${rev30?Math.round(gm/rev30*100):0}% of sales</div></div>
+    <div class="card kpi"><div class="l">Avg basket</div><div class="v">${peso(rev30/(NX.db.sales.filter(s=>s.ts>Date.now()-30*864e5).length||1))}</div></div>
+    <div class="card kpi"><div class="l">Inventory turns (annualized)</div><div class="v cy">${(cogs/(stockValue()||1)*12.17).toFixed(1)}\u00D7</div></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><h3>Daily revenue \u00B7 30d</h3><canvas class="chart" id="b_rev"></canvas></div>
+    <div class="card"><h3>Payment mix</h3><canvas class="chart" id="b_pay"></canvas></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Top movers by revenue</h3><canvas class="chart" id="b_top"></canvas></div>
+    <div class="card"><h3>Top 10 detail</h3><div class="tbl-wrap"><table>
+      <tr><th>SKU</th><th>Units</th><th>Revenue</th><th>GM%</th></tr>
+      ${top.slice(0,10).map(t=>`<tr><td class="mono">${t.sku}</td><td class="mono">${num(t.q)}</td>
+        <td class="mono yl">${peso(t.rev)}</td><td class="mono ${t.gm/t.rev>.2?'up':'wn'}">${t.rev?Math.round(t.gm/t.rev*100):0}%</td></tr>`).join('')}
+    </table></div></div>
+  </div>`;
+  lineChart('#b_rev',d30.map(x=>x.date.slice(5)),d30.map(x=>x.v));
+  donut('#b_pay',Object.entries(payMix).map(([l,v])=>({l,v})));
+  barChart('#b_top',top.slice(0,8).map(t=>t.sku),top.slice(0,8).map(t=>Math.round(t.rev)));
+};
+
+/* ---------------- CYRA AI/ML ---------------- */
+RENDER.cyra=function(){
+  const d14=dailySales(14),fc=holt(d14.map(x=>x.v),7);
+  const vel=productVelocity(14);
+  const sug=NX.db.products.map(p=>{
+    const v=(vel[p.id]||0)/14, cover=v?p.stock/v:Infinity;
+    const f7=holt(dailyUnits(p.id,14),7).reduce((a,b)=>a+b,0);
+    return {p,v,cover,f7,order:Math.max(0,Math.ceil(f7*2-p.stock))};
+  }).filter(s=>s.p.stock<=s.p.reorder||s.cover<7).sort((a,b)=>a.cover-b.cover);
+  const z=zscores(d14.map(x=>x.v));
+  const bp=basketPairs();
+  $('#view').innerHTML=`
+  <div class="hd"><h2>\u25C8 CYRA Intelligence</h2><span class="sub">on-device ML \u2014 Holt forecasting \u00B7 z-score anomaly \u00B7 basket mining</span>
+    <span class="spacer"></span>
+    <button class="btn sm ${NX.db.meta.overwatch?'yel':'sec'}" onclick="NX.db.meta.overwatch=!NX.db.meta.overwatch;save();RENDER.cyra()">Overwatch: ${NX.db.meta.overwatch?'ACTIVE':'OFF'}</button></div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><h3>Revenue: 14d actual + 7d forecast</h3><canvas class="chart" id="y_fc"></canvas>
+      <div class="mono" style="font-size:11px;color:var(--mut)">Holt double-exponential smoothing (\u03B1=.4 \u03B2=.2). Projected week: <span class="yl">${peso(fc.reduce((a,b)=>a+b,0))}</span></div></div>
+    <div class="card"><h3>Anomaly detector (z-score)</h3><canvas class="chart" id="y_z"></canvas>
+      <div class="mono" style="font-size:11px;color:var(--mut)">|z| &gt; 2\u03C3 flags demand spikes/dips against the 14-day baseline.</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Smart replenishment</h3>
+      ${sug.length?`<div class="tbl-wrap"><table><tr><th>SKU</th><th>Cover</th><th>7d fcst</th><th>Suggest order</th></tr>
+      ${sug.slice(0,10).map(s=>`<tr><td class="mono">${s.p.sku}</td>
+        <td class="mono ${s.cover<4?'dn':'wn'}">${s.cover===Infinity?'\u221E':Math.round(s.cover)+'d'}</td>
+        <td class="mono">${Math.round(s.f7)} ${s.p.uom}</td>
+        <td class="mono yl">${num(s.order)} ${s.p.uom}</td></tr>`).join('')}</table></div>
+      <button class="btn sm" style="margin-top:10px" onclick="go('supp');setTimeout(newPO,50)">Draft PO from suggestions</button>`
+      :'<div class="empty">Stock cover is healthy across all SKUs. \u2713</div>'}
+    </div>
+    <div class="card"><h3>Basket mining \u00B7 co-purchase pairs</h3>
+      ${bp.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,184,217,.08);font-size:12.5px">
+        <span class="mono">${k}</span><span class="tag ok">${v}\u00D7</span></div>`).join('')||'<div class="empty">Not enough baskets yet.</div>'}
+      <h3 style="margin-top:14px">Overwatch feed</h3>
+      ${cyraInsights().map(i=>`<div style="padding:6px 0;border-bottom:1px solid rgba(0,184,217,.08)">
+        <span class="tag ${i.c==='cy'?'cy':i.c}">${i.t}</span><div style="font-size:12.5px;margin-top:4px">${i.m}</div></div>`).join('')}
+    </div>
+  </div>`;
+  const lbl=d14.map(x=>x.date.slice(5)).concat(['+1','+2','+3','+4','+5','+6','+7']);
+  lineChart('#y_fc',lbl,d14.map(x=>x.v).concat(fc.map(v=>+v.toFixed(0))),'#FFD60A');
+  barChart('#y_z',d14.map(x=>x.date.slice(8)),z.map(v=>+Math.abs(v).toFixed(2)),'#00B8D9');
+};
+function dailyUnits(pid,days){
+  const m={};NX.db.sales.forEach(s=>s.lines.forEach(l=>{if(l.pid===pid)m[s.date]=(m[s.date]||0)+l.qty;}));
+  const out=[];for(let d=days-1;d>=0;d--){const ds=new Date(Date.now()-d*864e5).toISOString().slice(0,10);out.push(m[ds]||0);}
+  return out;
+}
+
+/* ---------------- Z-READING ---------------- */
+RENDER.zread=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Z-Reading</h2><span class="spacer"></span>
+    <input type="date" id="z_d" value="${today()}" onchange="zRead()" style="width:auto"></div>
+  <div class="card" id="z_out"></div>`;
+  zRead();
+};
+function zRead(){
+  const d=$('#z_d').value,rows=NX.db.sales.filter(s=>s.date===d);
+  const tot=rows.reduce((a,s)=>a+s.total,0),vat=rows.reduce((a,s)=>a+s.vat,0),disc=rows.reduce((a,s)=>a+s.disc,0);
+  const pay={};rows.forEach(s=>{pay[s.pay]=(pay[s.pay]||0)+s.total;});
+  $('#z_out').innerHTML=`
+  <h3>Z-READING \u00B7 ${d}</h3>
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="card kpi"><div class="l">Gross sales</div><div class="v yl">${peso(tot)}</div></div>
+    <div class="card kpi"><div class="l">Transactions</div><div class="v">${rows.length}</div></div>
+    <div class="card kpi"><div class="l">VAT output</div><div class="v">${peso(vat)}</div></div>
+    <div class="card kpi"><div class="l">SC/PWD discounts</div><div class="v">${peso(disc)}</div></div>
+  </div>
+  <div class="tbl-wrap"><table><tr><th>Tender</th><th>Amount</th></tr>
+  ${Object.entries(pay).map(([k,v])=>`<tr><td>${k}</td><td class="mono">${peso(v)}</td></tr>`).join('')||'<tr><td colspan="2"><div class="empty">No sales this day.</div></td></tr>'}
+  </table></div>
+  <div class="mono" style="font-size:11px;color:var(--mut);margin-top:10px">First OR: ${rows[0]?rows[0].id:'\u2014'} \u00B7 Last OR: ${rows.length?rows[rows.length-1].id:'\u2014'} \u00B7 Cashier(s): ${[...new Set(rows.map(r=>r.cashier))].join(', ')||'\u2014'}</div>
+  <button class="btn sec sm" style="margin-top:12px" onclick="window.print()">Print Z-report</button>`;
+}
+
+/* ---------------- NOTIFICATIONS ---------------- */
+RENDER.notif=function(){
+  const m=NX.db.meta;
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Notifications</h2><span class="sub">email \u00B7 SMS \u00B7 Messenger \u00B7 WhatsApp \u00B7 Viber</span>
+    <span class="spacer"></span><button class="btn sm" onclick="notifDlg('')">+ Compose</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>Channel setup</h3>
+      <label>Semaphore SMS API key (sent via backend)</label><input id="n_sms" value="${esc(m.smsKey)}" placeholder="Semaphore key">
+      <label>SMS sender name</label><input id="n_snd" value="${esc(m.smsSender)}">
+      <label>Business WhatsApp number (63\u2026)</label><input id="n_wa" value="${esc(m.waPhone)}" placeholder="639051234567">
+      <label>Messenger page username</label><input id="n_ms" value="${esc(m.msgrPage)}" placeholder="nexbuild.ph">
+      <button class="btn" style="margin-top:12px;width:100%" onclick="saveChannels()">Save channels</button>
+      <div class="mono" style="font-size:11px;color:var(--mut);margin-top:10px">
+        Email + SMS dispatch through the Apps Script backend (CLOUD mode). Messenger, WhatsApp and Viber open pre-filled share intents on this device \u2014 no API fees, works offline-to-app.</div>
+    </div>
+    <div class="card"><h3>Log</h3>
+      <div style="max-height:52vh;overflow-y:auto">
+      ${NX.db.notifs.slice(0,30).map(n=>`<div style="padding:7px 0;border-bottom:1px solid rgba(0,184,217,.08)">
+        <span class="tag ${n.ch==='system'?'wn':'cy'}">${n.ch.toUpperCase()}</span>
+        <span class="mono" style="font-size:10.5px;color:var(--mut)">${new Date(n.ts).toLocaleString('en-PH')}</span>
+        <div style="font-size:12.5px;margin-top:3px"><b>${esc(n.subj)}</b> \u2192 ${esc(n.to)}</div>
+        <div style="font-size:11.5px;color:var(--mut)">${esc(n.body).slice(0,110)}</div></div>`).join('')||'<div class="empty">No notifications yet.</div>'}
+      </div></div>
+  </div>`;
+};
+function saveChannels(){
+  Object.assign(NX.db.meta,{smsKey:$('#n_sms').value.trim(),smsSender:$('#n_snd').value.trim(),
+    waPhone:$('#n_wa').value.trim(),msgrPage:$('#n_ms').value.trim()});
+  save();toast('Channels saved','ok');
+}
+function notifDlg(custId){
+  const c=NX.db.customers.find(x=>x.id===custId)||{};
+  composeSend({to:c.email||'',phone:c.phone||'',subj:'',body:c.name?('Hi '+c.name+', '):''});
+}
+function composeSend(o){
+  openModal(`<h3>Send notification</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>Email to</label><input id="nn_to" value="${esc(o.to)}"></div>
+    <div><label>Phone (+63\u2026)</label><input id="nn_ph" value="${esc(o.phone)}"></div></div>
+  <label>Subject</label><input id="nn_sj" value="${esc(o.subj)}">
+  <label>Message</label><textarea id="nn_bd" rows="6">${esc(o.body)}</textarea>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn sm" onclick="fire('email')">\u2709 Email</button>
+    <button class="btn sm" onclick="fire('sms')">\u25AE SMS</button>
+    <button class="btn sm sec" onclick="fire('whatsapp')">WhatsApp</button>
+    <button class="btn sm sec" onclick="fire('viber')">Viber</button>
+    <button class="btn sm sec" onclick="fire('messenger')">Messenger</button>
+    <button class="btn sm sec" onclick="fire('copy')">Copy</button>
+  </div>`);
+}
+function fire(ch){
+  const to=$('#nn_to').value.trim(),ph=$('#nn_ph').value.trim().replace(/[^0-9]/g,''),
+    sj=$('#nn_sj').value.trim(),bd=$('#nn_bd').value;
+  const enc=encodeURIComponent(sj?sj+'\n\n'+bd:bd);
+  NX.db.notifs.unshift({id:uid('NTF'),ts:Date.now(),ch,to:to||('+'+ph),subj:sj||'(no subject)',body:bd,status:'sent'});
+  queueSync('notifs');save();
+  if(ch==='email'){
+    if(NX.db.meta.mode==='CLOUD'&&NX.db.meta.apiUrl)apiPost({action:'notify',channel:'email',to,subject:sj,body:bd});
+    else location.href='mailto:'+to+'?subject='+encodeURIComponent(sj)+'&body='+encodeURIComponent(bd);
+  }
+  else if(ch==='sms'){
+    if(NX.db.meta.mode==='CLOUD'&&NX.db.meta.apiUrl&&NX.db.meta.smsKey)apiPost({action:'notify',channel:'sms',to:ph,body:bd});
+    else location.href='sms:+'+ph+'?body='+encodeURIComponent(bd);
+  }
+  else if(ch==='whatsapp')window.open('https://wa.me/'+ph+'?text='+enc);
+  else if(ch==='viber')location.href='viber://forward?text='+enc;
+  else if(ch==='messenger')window.open('https://m.me/'+(NX.db.meta.msgrPage||''));
+  else if(ch==='copy'){navigator.clipboard.writeText((sj?sj+'\n\n':'')+bd);toast('Copied','ok');return;}
+  toast(ch.toUpperCase()+' queued/opened','ok');
+}
+function notifyReceipt(id){
+  const s=NX.db.sales.find(x=>x.id===id);const c=NX.db.customers.find(x=>x.id===s.cust)||{};
+  closeModal();
+  composeSend({to:c.email||'',phone:c.phone||'',subj:'Official Receipt '+s.id,
+    body:'Salamat sa pagpalit! OR '+s.id+' \u2014 total '+peso(s.total)+' via '+s.pay+'. \u2014 '+NX.db.meta.store});
+}
+
+/* ---------------- INTEGRATION HUB ---------------- */
+RENDER.integ=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Integration Hub</h2><span class="sub">connectors \u00B7 outbox \u00B7 import/export \u00B7 API</span>
+    <span class="spacer"></span><button class="btn sm" onclick="editConn('')">+ Connector</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>Connectors</h3><div class="tbl-wrap"><table><tr><th>Name</th><th>Kind</th><th>Status</th><th></th></tr>
+      ${NX.db.connectors.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="mono" style="font-size:10px;color:var(--mut);max-width:190px;overflow:hidden;text-overflow:ellipsis">${esc(c.url)}</div></td>
+      <td><span class="tag cy">${esc(c.kind)}</span></td>
+      <td><span class="tag ${c.status==='live'?'ok':c.status==='error'?'bad':'wn'}">${c.status}</span></td>
+      <td style="white-space:nowrap"><button class="btn sm sec" onclick="testConn('${c.id}')">Test</button>
+        <button class="btn sm sec" onclick="editConn('${c.id}')">Edit</button></td></tr>`).join('')}
+    </table></div>
+    <h3 style="margin-top:14px">Sync outbox \u00B7 ${NX.db.outbox.length}</h3>
+    <div class="mono" style="font-size:11px;color:var(--mut)">Offline-first: changes queue here and flush to the Sheets backend when CLOUD mode is linked and the device is online.</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn sm" onclick="flushOutbox()">Flush now</button>
+      <button class="btn sm sec" onclick="NX.db.outbox=[];save();RENDER.integ()">Clear</button></div>
+    </div>
+    <div class="card"><h3>Data in / out</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm sec" onclick="exportCSV('products')">Products CSV</button>
+        <button class="btn sm sec" onclick="exportCSV('sales')">Sales CSV</button>
+        <button class="btn sm sec" onclick="exportCSV('customers')">Customers CSV</button>
+        <button class="btn sm sec" onclick="exportXLS('products')">Products Excel</button>
+        <button class="btn sm sec" onclick="exportXLS('sales')">Sales Excel</button>
+        <button class="btn sm sec" onclick="importCSVDlg()">Import products CSV</button>
+        <button class="btn sm sec" onclick="backupJSON()">Full backup (JSON)</button>
+        <button class="btn sm sec" onclick="restoreJSONDlg()">Restore backup</button>
+      </div>
+      <h3 style="margin-top:14px">API surface (Apps Script)</h3>
+      <div class="mono" style="font-size:11px;line-height:1.7;background:#0A1B3A;border-radius:10px;padding:12px;overflow-x:auto">
+POST {WebApp URL}<br>
+Content-Type: application/x-www-form-urlencoded<br>
+payload = urlencoded JSON:<br>
+&nbsp;{ key, action: "sync" | "notify" | "pull",<br>
+&nbsp;&nbsp;sheet, rows | channel, to, subject, body }<br><br>
+GET {WebApp URL}?key=\u2026&action=pull&sheet=Products</div>
+      <div class="mono" style="font-size:11px;color:var(--mut);margin-top:8px">Same endpoint accepts inbound webhooks from ERP/accounting/e-commerce \u2014 rows land in the Inbox sheet for review. Form-urlencoded avoids the Apps Script CORS preflight (NEXDESK pattern).</div>
+    </div>
+  </div>`;
+};
+function editConn(id){
+  const c=NX.db.connectors.find(x=>x.id===id)||{name:'',kind:'REST API',url:'',key:'',status:'standby'};
+  openModal(`<h3>${id?'Edit':'New'} connector</h3>
+  <label>Name</label><input id="k_name" value="${esc(c.name)}">
+  <label>Kind</label><select id="k_kind">${['REST API','Webhook out','Apps Script','SMS API','ERP/Accounting','OPC-UA Gateway (Node-RED)'].map(k=>`<option ${k===c.kind?'selected':''}>${k}</option>`).join('')}</select>
+  <label>Endpoint URL</label><input id="k_url" value="${esc(c.url)}">
+  <label>API key / token</label><input id="k_key" value="${esc(c.key||'')}">
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn" style="flex:1" onclick="saveConn('${id}')">Save</button>
+    ${id?`<button class="btn dgr sm" onclick="NX.db.connectors=NX.db.connectors.filter(x=>x.id!=='${id}');save();closeModal();RENDER.integ()">Delete</button>`:''}</div>`);
+}
+function saveConn(id){
+  const o={name:$('#k_name').value.trim(),kind:$('#k_kind').value,url:$('#k_url').value.trim(),key:$('#k_key').value.trim()};
+  if(!o.name){toast('Name required','wn');return;}
+  if(id)Object.assign(NX.db.connectors.find(x=>x.id===id),o);
+  else{o.id=uid('CON');o.status='standby';NX.db.connectors.push(o);}
+  save();closeModal();RENDER.integ();toast('Connector saved','ok');
+}
+async function testConn(id){
+  const c=NX.db.connectors.find(x=>x.id===id);
+  if(!c.url){toast('No URL set','wn');return;}
+  try{await fetch(c.url,{method:'GET',mode:'no-cors'});c.status='live';toast(c.name+': reachable','ok');}
+  catch(e){c.status='error';toast(c.name+': '+e.message,'bad');}
+  save();RENDER.integ();
+}
+
+/* ---------------- cloud sync (Apps Script) ---------------- */
+function queueSync(sheet){
+  NX.db.outbox.push({ts:Date.now(),sheet});
+  if(NX.db.meta.mode==='CLOUD'&&navigator.onLine)flushOutbox();
+}
+async function apiPost(payload){
+  const m=NX.db.meta; if(!m.apiUrl)return;
+  payload.key=m.apiKey; if(payload.channel==='sms'){payload.smsKey=m.smsKey;payload.sender=m.smsSender;}
+  try{
+    await fetch(m.apiUrl,{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'payload='+encodeURIComponent(JSON.stringify(payload))});
+  }catch(e){console.warn('apiPost',e);}
+}
+const SHEET_MAP={products:'Products',sales:'Sales',customers:'Customers',suppliers:'Suppliers',
+  pos:'PurchaseOrders',quotes:'Quotations',deliveries:'Deliveries',notifs:'Notifications'};
+async function flushOutbox(){
+  if(NX.db.meta.mode!=='CLOUD'||!NX.db.meta.apiUrl){toast('Link CLOUD mode in Settings first','wn');return;}
+  const sheets=[...new Set(NX.db.outbox.map(o=>o.sheet))];
+  for(const s of sheets){
+    await apiPost({action:'sync',sheet:SHEET_MAP[s]||s,rows:NX.db[s]});
+  }
+  NX.db.outbox=[];save();
+  if(NX.route==='integ')RENDER.integ();
+  toast('Outbox flushed to Google Sheets','ok');
+}
+
+/* ---------------- import / export ---------------- */
+function tableFor(kind){
+  if(kind==='products')return{name:'products',head:['sku','barcode','rfid','name','cat','uom','cost','price','stock','reorder','bin'],rows:NX.db.products};
+  if(kind==='customers')return{name:'customers',head:['name','type','phone','email','credit','balance'],rows:NX.db.customers};
+  return{name:'sales',head:['id','date','custName','sub','disc','vat','total','pay','cashier'],rows:NX.db.sales};
+}
+function dl(name,mime,content){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;a.click();
+}
+function exportCSV(kind){
+  const t=tableFor(kind);
+  const csv=[t.head.join(',')].concat(t.rows.map(r=>t.head.map(h=>'"'+String(r[h]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+  dl('nexbuild_'+t.name+'_'+today()+'.csv','text/csv',csv);toast('CSV downloaded','ok');
+}
+function exportXLS(kind){
+  const t=tableFor(kind);
+  const html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr>'+
+    t.head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
+    t.rows.map(r=>'<tr>'+t.head.map(h=>'<td>'+esc(r[h])+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+  dl('nexbuild_'+t.name+'_'+today()+'.xls','application/vnd.ms-excel',html);toast('Excel file downloaded \u2014 opens in Excel/LibreOffice','ok');
+}
+function importCSVDlg(){
+  openModal(`<h3>Import products CSV</h3>
+  <div class="mono" style="font-size:11px;color:var(--mut)">Headers: sku,barcode,rfid,name,cat,uom,cost,price,stock,reorder,bin. Matching SKUs update; new SKUs are created.</div>
+  <input type="file" id="imp_f" accept=".csv" style="margin-top:10px">
+  <button class="btn" style="width:100%;margin-top:12px" onclick="importCSV()">Import</button>`);
+}
+function importCSV(){
+  const f=$('#imp_f').files[0]; if(!f){toast('Choose a file','wn');return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const lines=rd.result.split(/\r?\n/).filter(l=>l.trim());
+    const head=lines[0].split(',').map(h=>h.replace(/"/g,'').trim());
+    let up=0,nw=0;
+    for(let i=1;i<lines.length;i++){
+      const cells=lines[i].match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
+      const o={};head.forEach((h,j)=>o[h]=cells[j]);
+      ['cost','price','stock','reorder'].forEach(k=>o[k]=+o[k]||0);
+      const ex=NX.db.products.find(p=>p.sku===o.sku);
+      if(ex){Object.assign(ex,o);up++;}else{o.id=uid('PRD');o.active=1;NX.db.products.push(o);nw++;}
+    }
+    queueSync('products');save();closeModal();if(NX.route==='inv')invTable();
+    toast('Imported \u2014 '+up+' updated, '+nw+' new','ok');
+  };
+  rd.readAsText(f);
+}
+function backupJSON(){dl('nexbuild_backup_'+today()+'.json','application/json',JSON.stringify(NX.db,null,1));toast('Backup downloaded','ok');}
+function restoreJSONDlg(){
+  openModal(`<h3>Restore backup</h3><input type="file" id="rst_f" accept=".json">
+  <button class="btn dgr" style="width:100%;margin-top:12px" onclick="restoreJSON()">Overwrite current data</button>`);
+}
+function restoreJSON(){
+  const f=$('#rst_f').files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{NX.db=JSON.parse(rd.result);save();location.reload();}catch(e){toast('Invalid backup file','bad');}};
+  rd.readAsText(f);
+}
+
+/* ---------------- USERS ---------------- */
+RENDER.users=function(){
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Users & Roles</h2><span class="sub">NIST-style least privilege \u00B7 PBKDF2-SHA256</span>
+    <span class="spacer"></span><button class="btn sm" onclick="editUser('')">+ User</button></div>
+  <div class="card"><div class="tbl-wrap"><table><tr><th>User</th><th>Name</th><th>Role</th><th>Access</th><th></th></tr>
+  ${NX.db.users.map(u=>`<tr><td class="mono">${esc(u.u)}</td><td>${esc(u.name)}</td>
+    <td><span class="tag ${u.role==='Admin'?'yl':'cy'}">${u.role}</span></td>
+    <td style="font-size:11px;color:var(--mut)">${(RBAC[u.role]||[]).length} modules</td>
+    <td><button class="btn sm sec" onclick="editUser('${u.u}')">Edit</button></td></tr>`).join('')}
+  </table></div>
+  <h3 style="margin-top:14px">Audit trail</h3>
+  <div style="max-height:34vh;overflow-y:auto" class="mono">
+  ${NX.db.log.slice(0,40).map(l=>`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(0,184,217,.06)">
+    <span style="color:var(--mut)">${new Date(l.ts).toLocaleString('en-PH')}</span>
+    <span class="cy">${l.u}</span> ${l.a} <span style="color:var(--mut)">${esc(l.d||'')}</span></div>`).join('')}</div></div>`;
+};
+function editUser(un){
+  const u=NX.db.users.find(x=>x.u===un)||{u:'',name:'',role:'Cashier'};
+  openModal(`<h3>${un?'Edit':'New'} user</h3>
+  <label>Username</label><input id="u_u" value="${esc(u.u)}" ${un?'disabled':''}>
+  <label>Display name</label><input id="u_n" value="${esc(u.name)}">
+  <label>Role</label><select id="u_r">${Object.keys(RBAC).map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select>
+  <label>${un?'New password (blank = keep)':'Password'}</label><input id="u_p" type="password">
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn" style="flex:1" onclick="saveUser('${un}')">Save user</button>
+    ${un&&un!=='admin'?`<button class="btn dgr sm" onclick="NX.db.users=NX.db.users.filter(x=>x.u!=='${un}');save();closeModal();RENDER.users()">Delete</button>`:''}</div>`);
+}
+async function saveUser(un){
+  const uu=$('#u_u').value.trim(),nm=$('#u_n').value.trim(),rl=$('#u_r').value,pw=$('#u_p').value;
+  if(!uu||!nm){toast('Username and name required','wn');return;}
+  let u=NX.db.users.find(x=>x.u===(un||uu));
+  if(!u){if(!pw){toast('Password required for new user','wn');return;}
+    u={u:uu,name:nm,role:rl};NX.db.users.push(u);}
+  u.name=nm;u.role=rl;
+  if(pw){u.salt=uid('S');u.hash=await pbkdf2(pw,u.salt);}
+  logAct('user.save',uu);save();closeModal();RENDER.users();toast('User saved','ok');
+}
+
+/* ---------------- SETTINGS ---------------- */
+RENDER.settings=function(){
+  const m=NX.db.meta;
+  $('#view').innerHTML=`
+  <div class="hd"><h2>Settings</h2></div>
+  <div class="grid g2">
+    <div class="card"><h3>Store profile</h3>
+      <label>Store name</label><input id="st_name" value="${esc(m.store)}">
+      <label>Address</label><input id="st_addr" value="${esc(m.addr)}">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>TIN</label><input id="st_tin" value="${esc(m.tin)}"></div>
+        <div><label>Phone</label><input id="st_ph" value="${esc(m.phone)}"></div></div>
+      <button class="btn" style="width:100%;margin-top:12px" onclick="saveMeta()">Save profile</button>
+    </div>
+    <div class="card"><h3>Data tier</h3>
+      <label>Mode</label><select id="st_mode"><option ${m.mode==='LITE'?'selected':''}>LITE</option><option ${m.mode==='CLOUD'?'selected':''}>CLOUD</option></select>
+      <label>Apps Script Web App URL</label><input id="st_api" value="${esc(m.apiUrl)}" placeholder="https://script.google.com/macros/s/\u2026/exec">
+      <label>Shared API key</label><input id="st_key" value="${esc(m.apiKey)}" placeholder="matches API_KEY in Code.gs">
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" style="flex:1" onclick="saveMeta();flushOutbox()">Save & sync</button>
+        <button class="btn sec" onclick="pullCloud()">Pull from Sheets</button></div>
+      <div class="mono" style="font-size:11px;color:var(--mut);margin-top:10px">
+        LITE runs fully on-device (localStorage) \u2014 works offline, per-device data. CLOUD mirrors every module to Google Sheets tabs through the bundled Code.gs backend so any device, PC or phone, shares one database. Starlink CGNAT note: authenticate Google on mobile data first, then switch to WiFi.</div>
+      <h3 style="margin-top:14px">App</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm sec" onclick="backupJSON()">Backup JSON</button>
+        <button class="btn sm sec" onclick="restoreJSONDlg()">Restore</button>
+        <button class="btn sm dgr" onclick="if(confirm('Reset to factory demo data?')){localStorage.removeItem(DB_KEY);location.reload();}">Factory reset</button>
+      </div>
+    </div>
+  </div>`;
+};
+function saveMeta(){
+  Object.assign(NX.db.meta,{store:$('#st_name').value,addr:$('#st_addr').value,tin:$('#st_tin').value,
+    phone:$('#st_ph').value,mode:$('#st_mode').value,apiUrl:$('#st_api').value.trim(),apiKey:$('#st_key').value.trim()});
+  save();$('#modechip').textContent=NX.db.meta.mode;toast('Settings saved','ok');
+}
+async function pullCloud(){
+  const m=NX.db.meta; if(!m.apiUrl){toast('Set the Web App URL first','wn');return;}
+  try{
+    const r=await fetch(m.apiUrl+'?key='+encodeURIComponent(m.apiKey)+'&action=pull&sheet=ALL');
+    const j=await r.json();
+    for(const k of Object.keys(SHEET_MAP)){if(j[SHEET_MAP[k]])NX.db[k]=j[SHEET_MAP[k]];}
+    save();toast('Pulled latest from Google Sheets','ok');RENDER[NX.route]();
+  }catch(e){toast('Pull failed: '+e.message,'bad');}
+}
+
+/* ---------------- PWA + boot ---------------- */
+const manifest={name:'NEXBUILD',short_name:'NEXBUILD',display:'standalone',start_url:'.',
+  background_color:'#0A1F44',theme_color:'#0A1F44',
+  icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0A1F44"/><polygon points="50,12 84,31 84,69 50,88 16,69 16,31" fill="none" stroke="#00B8D9" stroke-width="5"/><polygon points="50,28 70,39 70,61 50,72 30,61 30,39" fill="#FFD60A"/></svg>'),sizes:'any',type:'image/svg+xml'}]};
+const mlink=document.createElement('link');mlink.rel='manifest';
+mlink.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));
+document.head.append(mlink);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('online',()=>{$('#netchip').className='chip on';$('#netchip').textContent='\u25CF ONLINE';
+  if(NX.db&&NX.db.meta.mode==='CLOUD'&&NX.db.outbox.length)flushOutbox();});
+window.addEventListener('offline',()=>{$('#netchip').className='chip off';$('#netchip').textContent='\u25CB OFFLINE';});
+$('#lg_p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+(async function boot(){
+  load(); await ensureUserHashes();
+  $('#modechip').textContent=NX.db.meta.mode;
+  const su=sessionStorage.getItem('nx_u');
+  if(su&&NX.db.users.find(x=>x.u===su)){
+    NX.user=NX.db.users.find(x=>x.u===su);
+    $('#login').style.display='none';$('#app').style.display='flex';buildNav();go('dash');
+  }
+})();
+</script>
+
+</body>
+</html>
